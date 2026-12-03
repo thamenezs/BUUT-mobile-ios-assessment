@@ -47,7 +47,7 @@
 
 /* Begin PBXFileReference section */
 		00467CF18956764844B6035F /* LocationsListPresenter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationsListPresenter.swift; sourceTree = "<group>"; };
-		02136119D183BE0853E31E21 /* LocationsApp.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = LocationsApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		02136119D183BE0853E31E21 /* LocationsApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = LocationsApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		16CCF3D43D5924E153709173 /* LaunchScreen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = LaunchScreen.storyboard; sourceTree = "<group>"; };
 		1B7854BF4B3BCFA5257BAD8A /* LocationsListViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationsListViewController.swift; sourceTree = "<group>"; };
 		1E19439B668CB79DEEF70C6A /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
@@ -288,8 +288,6 @@
 			attributes = {
 				BuildIndependentTargetsInParallel = YES;
 				LastUpgradeCheck = 1430;
-				TargetAttributes = {
-				};
 			};
 			buildConfigurationList = 1249B03ADBA4C1D63E70F3BF /* Build configuration list for PBXProject "LocationsApp" */;
 			developmentRegion = en;
@@ -379,6 +377,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 9KK8ARQW28;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = LocationsApp/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -415,6 +414,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 9KK8ARQW28;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = LocationsApp/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (

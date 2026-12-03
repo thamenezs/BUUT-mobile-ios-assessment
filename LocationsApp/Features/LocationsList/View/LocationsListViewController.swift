@@ -40,6 +40,7 @@ final class LocationsListViewController: UIViewController {
 		label.textAlignment = .center
 		label.textColor = .secondaryLabel
 		label.font = .preferredFont(forTextStyle: .body)
+		label.adjustsFontForContentSizeCategory = true
 		label.isHidden = true
 		return label
 	}()
@@ -50,6 +51,7 @@ final class LocationsListViewController: UIViewController {
 		label.textAlignment = .center
 		label.textColor = .secondaryLabel
 		label.font = .preferredFont(forTextStyle: .body)
+		label.adjustsFontForContentSizeCategory = true
 		label.numberOfLines = 0
 		return label
 	}()
@@ -83,6 +85,11 @@ final class LocationsListViewController: UIViewController {
 		applyBrandNavigationBarStyle()
 		setupLayout()
 		presenter.viewDidLoad()
+	}
+
+	override func viewDidDisappear(_ animated: Bool) {
+		super.viewDidDisappear(animated)
+		presenter.viewDidDisappear()
 	}
 
 	private func applyBrandNavigationBarStyle() {

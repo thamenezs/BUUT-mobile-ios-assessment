@@ -23,6 +23,10 @@ final class LocationsListPresenter: LocationsListPresenterProtocol {
 		loadTask = Task { await presentFirstPage() }
 	}
 
+	func viewDidDisappear() {
+		loadTask?.cancel()
+	}
+
 	func didPullToRefresh() {
 		loadTask?.cancel()
 		loadTask = Task { await presentFirstPage() }
@@ -36,7 +40,9 @@ final class LocationsListPresenter: LocationsListPresenterProtocol {
 		view?.showLoading()
 		do {
 			try await Task.sleep(for: loadingDelay)
+			try Task.checkCancellation()
 			let locations = try await interactor.loadFirstPage()
+			try Task.checkCancellation()
 			if locations.isEmpty {
 				view?.showEmpty()
 			} else {

@@ -16,6 +16,7 @@ protocol LocationsListViewProtocol: AnyObject {
 @MainActor
 protocol LocationsListPresenterProtocol: AnyObject {
 	func viewDidLoad()
+	func viewDidDisappear()
 	func didPullToRefresh()
 	func didReachEndOfList()
 }

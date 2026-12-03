@@ -18,7 +18,9 @@ struct LocationRow: View {
 					Image(systemName: "mappin.and.ellipse")
 						.foregroundStyle(.white)
 						.font(.system(size: 18, weight: .semibold))
+						.accessibilityHidden(true)
 				}
+				.accessibilityHidden(true)
 
 			VStack(alignment: .leading, spacing: 4) {
 				Text(model.title)
@@ -37,5 +39,7 @@ struct LocationRow: View {
 				.fill(Color(.secondarySystemGroupedBackground))
 				.shadow(color: Color("BrandPurple").opacity(0.15), radius: 8, x: 0, y: 4)
 		)
+		.accessibilityElement(children: .combine)
 	}
 }
+
