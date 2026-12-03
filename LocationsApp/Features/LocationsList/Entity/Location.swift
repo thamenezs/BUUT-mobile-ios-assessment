@@ -1,6 +1,6 @@
 import Foundation
 
-struct Location: Decodable, Equatable {
+struct Location: Codable, Equatable {
 	let name: String?
 	let latitude: Double
 	let longitude: Double
@@ -12,6 +12,6 @@ struct Location: Decodable, Equatable {
 	}
 }
 
-struct LocationsResponse: Decodable, Equatable {
+struct LocationsResponse: Codable, Equatable {
 	let locations: [Location]
 }

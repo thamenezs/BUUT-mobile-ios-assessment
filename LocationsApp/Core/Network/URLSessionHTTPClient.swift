@@ -19,6 +19,10 @@ final class URLSessionHTTPClient: HTTPClient {
 			return data
 		} catch let error as APIError {
 			throw error
+		} catch is CancellationError {
+			throw CancellationError()
+		} catch let urlError as URLError where urlError.code == .cancelled {
+			throw urlError
 		} catch {
 			throw APIError.transport
 		}
