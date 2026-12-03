@@ -12,11 +12,9 @@ final class DefaultLocationRepository: LocationRepository {
 	}
 
 	func fetchLocations() async throws -> [Location] {
+		let data: Data
 		do {
-			let data = try await client.request(from: endpoint)
-			let locations = try decode(data)
-			try? cache.save(locations)
-			return locations
+			data = try await client.request(from: endpoint)
 		} catch is CancellationError {
 			throw CancellationError()
 		} catch let urlError as URLError where urlError.code == .cancelled {
@@ -27,6 +25,10 @@ final class DefaultLocationRepository: LocationRepository {
 			}
 			throw error
 		}
+
+		let locations = try decode(data)
+		try? cache.save(locations)
+		return locations
 	}
 
 	private func decode(_ data: Data) throws -> [Location] {

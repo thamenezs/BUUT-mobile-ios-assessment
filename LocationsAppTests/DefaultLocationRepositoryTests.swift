@@ -99,4 +99,24 @@ final class DefaultLocationRepositoryTests: XCTestCase {
 			XCTFail("Expected APIError.decoding, got \(error)")
 		}
 	}
+
+	func test_fetch_onInvalidJSON_withCache_stillThrowsDecoding() async {
+		let cache = CacheStoreSpy(preloaded: [
+			Location(name: "Mumbai", latitude: 19.08, longitude: 72.81)
+		])
+		let sut = DefaultLocationRepository(
+			client: HTTPClientStub(result: .success(Data("not-json".utf8))),
+			cache: cache
+		)
+
+		do {
+			_ = try await sut.fetchLocations()
+			XCTFail("Expected APIError.decoding")
+		} catch let error as APIError {
+			XCTAssertEqual(error, .decoding)
+		} catch {
+			XCTFail("Expected APIError.decoding, got \(error)")
+		}
+	}
 }
+

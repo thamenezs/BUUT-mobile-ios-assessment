@@ -11,6 +11,7 @@
 		1ACCC65E2600C2750243E4A5 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = E90E2E7B980E5C10129AE732 /* Assets.xcassets */; };
 		200147D02481D95A4B376310 /* Location.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9174D9ACC95A5EC959E58C44 /* Location.swift */; };
 		2065F02D8A3EF8B5CDD5F58C /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 16CCF3D43D5924E153709173 /* LaunchScreen.storyboard */; };
+		3030778C744CB59B0D1772ED /* FileLocationCacheStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 918CA019B475F0A4B6BE0720 /* FileLocationCacheStoreTests.swift */; };
 		4B3823FA9D325253418767AD /* Endpoint.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDDD5551D8EB63805AC72926 /* Endpoint.swift */; };
 		5A4F21C1B017C09116E9F303 /* LocationsListRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B3AC8174C09F118418AB4EB /* LocationsListRouter.swift */; };
 		658C907C68B08B37FD9FB300 /* LocationDecodingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70DA627082CAFF2AA18910F9 /* LocationDecodingTests.swift */; };
@@ -50,6 +51,7 @@
 		70DA627082CAFF2AA18910F9 /* LocationDecodingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationDecodingTests.swift; sourceTree = "<group>"; };
 		759D35621C13F2C366826390 /* URLSessionHTTPClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = URLSessionHTTPClient.swift; sourceTree = "<group>"; };
 		9174D9ACC95A5EC959E58C44 /* Location.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Location.swift; sourceTree = "<group>"; };
+		918CA019B475F0A4B6BE0720 /* FileLocationCacheStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileLocationCacheStoreTests.swift; sourceTree = "<group>"; };
 		9753578607A3ED17D047D261 /* LocationRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationRepository.swift; sourceTree = "<group>"; };
 		9772D599E533537ABA022D6F /* DefaultLocationRepositoryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DefaultLocationRepositoryTests.swift; sourceTree = "<group>"; };
 		9B3AC8174C09F118418AB4EB /* LocationsListRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationsListRouter.swift; sourceTree = "<group>"; };
@@ -92,6 +94,7 @@
 			isa = PBXGroup;
 			children = (
 				9772D599E533537ABA022D6F /* DefaultLocationRepositoryTests.swift */,
+				918CA019B475F0A4B6BE0720 /* FileLocationCacheStoreTests.swift */,
 				70DA627082CAFF2AA18910F9 /* LocationDecodingTests.swift */,
 				A8C611911264F6C4606E0993 /* LocationsListRouterTests.swift */,
 				25424267780F2C048CE34031 /* URLSessionHTTPClientTests.swift */,
@@ -308,6 +311,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				7A946D1977B5E285F390EBA4 /* DefaultLocationRepositoryTests.swift in Sources */,
+				3030778C744CB59B0D1772ED /* FileLocationCacheStoreTests.swift in Sources */,
 				658C907C68B08B37FD9FB300 /* LocationDecodingTests.swift in Sources */,
 				75A9106C24F0E85D6BDB26CB /* LocationsListRouterTests.swift in Sources */,
 				6FB328EE204542E474775380 /* URLSessionHTTPClientTests.swift in Sources */,
