@@ -92,10 +92,26 @@ final class URLSessionHTTPClientTests: XCTestCase {
 		}
 	}
 
-	private func makeSUT() -> URLSessionHTTPClient {
+	func test_request_whenForcedOffline_throwsTransport() async {
+		let sut = makeSUT(isForcedOffline: { true })
+
+		do {
+			_ = try await sut.request(from: .locations)
+			XCTFail("Expected APIError.transport")
+		} catch let error as APIError {
+			XCTAssertEqual(error, .transport)
+		} catch {
+			XCTFail("Expected APIError.transport, got \(error)")
+		}
+	}
+
+	private func makeSUT(
+		isForcedOffline: @escaping () -> Bool = { false }
+	) -> URLSessionHTTPClient {
 		let configuration = URLSessionConfiguration.ephemeral
 		configuration.protocolClasses = [URLProtocolStub.self]
 		let session = URLSession(configuration: configuration)
-		return URLSessionHTTPClient(session: session)
+		return URLSessionHTTPClient(session: session, isForcedOffline: isForcedOffline)
 	}
 }
+

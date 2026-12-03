@@ -49,7 +49,6 @@ final class LocationsListViewController: UIViewController {
 		label.textColor = .secondaryLabel
 		label.font = .preferredFont(forTextStyle: .body)
 		label.numberOfLines = 0
-		label.isHidden = true
 		return label
 	}()
 
@@ -60,7 +59,6 @@ final class LocationsListViewController: UIViewController {
 		let button = UIButton(configuration: configuration)
 		button.translatesAutoresizingMaskIntoConstraints = false
 		button.addTarget(self, action: #selector(didTapRetry), for: .touchUpInside)
-		button.isHidden = true
 		return button
 	}()
 

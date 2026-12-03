@@ -41,3 +41,13 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.locations.LocationsAppTests
         GENERATE_INFOPLIST_FILE: true
         TARGETED_DEVICE_FAMILY: "1"
+schemes:
+  LocationsApp Offline:
+    build:
+      targets:
+        LocationsApp: all
+    run:
+      config: Debug
+      commandLineArguments:
+        "-forceOffline": true
+
