@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		0C1732EF11DD57E6D70AF388 /* LocationRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9753578607A3ED17D047D261 /* LocationRepository.swift */; };
 		1ACCC65E2600C2750243E4A5 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = E90E2E7B980E5C10129AE732 /* Assets.xcassets */; };
 		200147D02481D95A4B376310 /* Location.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9174D9ACC95A5EC959E58C44 /* Location.swift */; };
 		2065F02D8A3EF8B5CDD5F58C /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 16CCF3D43D5924E153709173 /* LaunchScreen.storyboard */; };
@@ -15,12 +16,15 @@
 		658C907C68B08B37FD9FB300 /* LocationDecodingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70DA627082CAFF2AA18910F9 /* LocationDecodingTests.swift */; };
 		6FB328EE204542E474775380 /* URLSessionHTTPClientTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25424267780F2C048CE34031 /* URLSessionHTTPClientTests.swift */; };
 		75A9106C24F0E85D6BDB26CB /* LocationsListRouterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A8C611911264F6C4606E0993 /* LocationsListRouterTests.swift */; };
+		7A946D1977B5E285F390EBA4 /* DefaultLocationRepositoryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9772D599E533537ABA022D6F /* DefaultLocationRepositoryTests.swift */; };
 		7D2E1F85E181F4996541B4BD /* URLSessionHTTPClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 759D35621C13F2C366826390 /* URLSessionHTTPClient.swift */; };
+		7F123D9621FA0A9B1B3955DF /* DefaultLocationRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = 538A3BBCABCDBE85C7478189 /* DefaultLocationRepository.swift */; };
 		9284B660BAAEB7F9D7AD1409 /* LocationsListViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B7854BF4B3BCFA5257BAD8A /* LocationsListViewController.swift */; };
 		9A0AA8BD8896DDEDD0444F05 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E19439B668CB79DEEF70C6A /* AppDelegate.swift */; };
 		9E6B1A2348BCE372BC65817D /* APIError.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5EDE781EB7DA3B89B67D421 /* APIError.swift */; };
 		C0665DFBA1AB95DDDEEC0AC7 /* HTTPClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 279F88080F3DBF68E5A436E7 /* HTTPClient.swift */; };
 		C18881E39481B00A5BDAFBCD /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0836126EC3BD4ED23B88AA4 /* SceneDelegate.swift */; };
+		E4B166F3CABA3AA67E7D7397 /* LocationCacheStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 499626CA8DD956C91A2D903A /* LocationCacheStore.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -41,9 +45,13 @@
 		23C5E1BBF36414EA94073613 /* LocationsAppTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = LocationsAppTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		25424267780F2C048CE34031 /* URLSessionHTTPClientTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = URLSessionHTTPClientTests.swift; sourceTree = "<group>"; };
 		279F88080F3DBF68E5A436E7 /* HTTPClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HTTPClient.swift; sourceTree = "<group>"; };
+		499626CA8DD956C91A2D903A /* LocationCacheStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationCacheStore.swift; sourceTree = "<group>"; };
+		538A3BBCABCDBE85C7478189 /* DefaultLocationRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DefaultLocationRepository.swift; sourceTree = "<group>"; };
 		70DA627082CAFF2AA18910F9 /* LocationDecodingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationDecodingTests.swift; sourceTree = "<group>"; };
 		759D35621C13F2C366826390 /* URLSessionHTTPClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = URLSessionHTTPClient.swift; sourceTree = "<group>"; };
 		9174D9ACC95A5EC959E58C44 /* Location.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Location.swift; sourceTree = "<group>"; };
+		9753578607A3ED17D047D261 /* LocationRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationRepository.swift; sourceTree = "<group>"; };
+		9772D599E533537ABA022D6F /* DefaultLocationRepositoryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DefaultLocationRepositoryTests.swift; sourceTree = "<group>"; };
 		9B3AC8174C09F118418AB4EB /* LocationsListRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationsListRouter.swift; sourceTree = "<group>"; };
 		A8C611911264F6C4606E0993 /* LocationsListRouterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationsListRouterTests.swift; sourceTree = "<group>"; };
 		AC5E013826C1FAEBE5600951 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
@@ -66,6 +74,7 @@
 		135106A9BE6C2F1C2300E921 /* Core */ = {
 			isa = PBXGroup;
 			children = (
+				F3918B52C938017764F2DFC6 /* Cache */,
 				B22BBDBF704BB7203C3F7F37 /* Network */,
 			);
 			path = Core;
@@ -82,6 +91,7 @@
 		2E835983ACC3B2D90BA5C0C9 /* LocationsAppTests */ = {
 			isa = PBXGroup;
 			children = (
+				9772D599E533537ABA022D6F /* DefaultLocationRepositoryTests.swift */,
 				70DA627082CAFF2AA18910F9 /* LocationDecodingTests.swift */,
 				A8C611911264F6C4606E0993 /* LocationsListRouterTests.swift */,
 				25424267780F2C048CE34031 /* URLSessionHTTPClientTests.swift */,
@@ -117,6 +127,7 @@
 			isa = PBXGroup;
 			children = (
 				7DBEC7A57CB454449FF27F9A /* Entity */,
+				B52159C9C18734BAA6852FE1 /* Repository */,
 				88417DC44AFD1BCC2685E298 /* Router */,
 				8A76CA6DCE9455721C4F146D /* View */,
 			);
@@ -143,6 +154,15 @@
 			path = Network;
 			sourceTree = "<group>";
 		};
+		B52159C9C18734BAA6852FE1 /* Repository */ = {
+			isa = PBXGroup;
+			children = (
+				538A3BBCABCDBE85C7478189 /* DefaultLocationRepository.swift */,
+				9753578607A3ED17D047D261 /* LocationRepository.swift */,
+			);
+			path = Repository;
+			sourceTree = "<group>";
+		};
 		B5E70CED2BBB4672D0390AAD /* App */ = {
 			isa = PBXGroup;
 			children = (
@@ -159,6 +179,14 @@
 				2E835983ACC3B2D90BA5C0C9 /* LocationsAppTests */,
 				A522ACD40D8A8ACAB0257FA5 /* Products */,
 			);
+			sourceTree = "<group>";
+		};
+		F3918B52C938017764F2DFC6 /* Cache */ = {
+			isa = PBXGroup;
+			children = (
+				499626CA8DD956C91A2D903A /* LocationCacheStore.swift */,
+			);
+			path = Cache;
 			sourceTree = "<group>";
 		};
 		F3C667A13F4095AE7DE38410 /* LocationsApp */ = {
@@ -262,9 +290,12 @@
 			files = (
 				9E6B1A2348BCE372BC65817D /* APIError.swift in Sources */,
 				9A0AA8BD8896DDEDD0444F05 /* AppDelegate.swift in Sources */,
+				7F123D9621FA0A9B1B3955DF /* DefaultLocationRepository.swift in Sources */,
 				4B3823FA9D325253418767AD /* Endpoint.swift in Sources */,
 				C0665DFBA1AB95DDDEEC0AC7 /* HTTPClient.swift in Sources */,
 				200147D02481D95A4B376310 /* Location.swift in Sources */,
+				E4B166F3CABA3AA67E7D7397 /* LocationCacheStore.swift in Sources */,
+				0C1732EF11DD57E6D70AF388 /* LocationRepository.swift in Sources */,
 				5A4F21C1B017C09116E9F303 /* LocationsListRouter.swift in Sources */,
 				9284B660BAAEB7F9D7AD1409 /* LocationsListViewController.swift in Sources */,
 				C18881E39481B00A5BDAFBCD /* SceneDelegate.swift in Sources */,
@@ -276,6 +307,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				7A946D1977B5E285F390EBA4 /* DefaultLocationRepositoryTests.swift in Sources */,
 				658C907C68B08B37FD9FB300 /* LocationDecodingTests.swift in Sources */,
 				75A9106C24F0E85D6BDB26CB /* LocationsListRouterTests.swift in Sources */,
 				6FB328EE204542E474775380 /* URLSessionHTTPClientTests.swift in Sources */,
