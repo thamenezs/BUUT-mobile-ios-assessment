@@ -27,7 +27,7 @@
 	</scenes>
 	<resources>
 		<namedColor name="BrandColor">
-			<color red="1" green="0.48000000000000004" blue="0.41999999999999998" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+			<color red="0.459" green="0.310" blue="0.996" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
 		</namedColor>
 	</resources>
 </document>

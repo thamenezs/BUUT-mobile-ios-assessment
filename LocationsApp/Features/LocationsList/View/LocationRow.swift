@@ -6,7 +6,13 @@ struct LocationRow: View {
 	var body: some View {
 		HStack(spacing: 12) {
 			RoundedRectangle(cornerRadius: 10, style: .continuous)
-				.fill(Color("BrandColor"))
+				.fill(
+					LinearGradient(
+						colors: [Color("BrandPurple"), Color("BrandPink")],
+						startPoint: .topLeading,
+						endPoint: .bottomTrailing
+					)
+				)
 				.frame(width: 44, height: 44)
 				.overlay {
 					Image(systemName: "mappin.and.ellipse")
@@ -29,7 +35,7 @@ struct LocationRow: View {
 		.background(
 			RoundedRectangle(cornerRadius: 16, style: .continuous)
 				.fill(Color(.secondarySystemGroupedBackground))
-				.shadow(color: .black.opacity(0.08), radius: 6, x: 0, y: 3)
+				.shadow(color: Color("BrandPurple").opacity(0.15), radius: 8, x: 0, y: 4)
 		)
 	}
 }

@@ -20,6 +20,7 @@ final class LocationsListViewController: UIViewController {
 
 	private lazy var refreshControl: UIRefreshControl = {
 		let control = UIRefreshControl()
+		control.tintColor = UIColor(named: "BrandColor")
 		control.addTarget(self, action: #selector(didPullToRefresh), for: .valueChanged)
 		return control
 	}()
@@ -28,6 +29,7 @@ final class LocationsListViewController: UIViewController {
 		let indicator = UIActivityIndicatorView(style: .large)
 		indicator.translatesAutoresizingMaskIntoConstraints = false
 		indicator.hidesWhenStopped = true
+		indicator.color = UIColor(named: "BrandColor")
 		return indicator
 	}()
 
@@ -55,7 +57,8 @@ final class LocationsListViewController: UIViewController {
 	private lazy var retryButton: UIButton = {
 		var configuration = UIButton.Configuration.filled()
 		configuration.title = "Try again"
-		configuration.baseBackgroundColor = UIColor(named: "BrandColor") ?? .systemOrange
+		configuration.baseBackgroundColor = UIColor(named: "BrandColor") ?? .systemPurple
+		configuration.cornerStyle = .capsule
 		let button = UIButton(configuration: configuration)
 		button.translatesAutoresizingMaskIntoConstraints = false
 		button.addTarget(self, action: #selector(didTapRetry), for: .touchUpInside)
@@ -77,8 +80,29 @@ final class LocationsListViewController: UIViewController {
 		title = "Locations"
 		navigationItem.largeTitleDisplayMode = .always
 		view.backgroundColor = .systemGroupedBackground
+		applyBrandNavigationBarStyle()
 		setupLayout()
 		presenter.viewDidLoad()
+	}
+
+	private func applyBrandNavigationBarStyle() {
+		guard let navigationBar = navigationController?.navigationBar else {
+			return
+		}
+		let brandColor = UIColor(named: "BrandColor") ?? .systemPurple
+		let appearance = UINavigationBarAppearance()
+		appearance.configureWithDefaultBackground()
+		appearance.largeTitleTextAttributes = [
+			.foregroundColor: brandColor,
+			.font: UIFont.systemFont(ofSize: 34, weight: .heavy).rounded()
+		]
+		appearance.titleTextAttributes = [
+			.foregroundColor: brandColor,
+			.font: UIFont.systemFont(ofSize: 17, weight: .bold).rounded()
+		]
+		navigationBar.standardAppearance = appearance
+		navigationBar.scrollEdgeAppearance = appearance
+		navigationBar.tintColor = brandColor
 	}
 
 	private func setupLayout() {
@@ -196,5 +220,14 @@ extension LocationsListViewController: UITableViewDataSource, UITableViewDelegat
 			return
 		}
 		presenter.didReachEndOfList()
+	}
+}
+
+private extension UIFont {
+	func rounded() -> UIFont {
+		guard let descriptor = fontDescriptor.withDesign(.rounded) else {
+			return self
+		}
+		return UIFont(descriptor: descriptor, size: pointSize)
 	}
 }
