@@ -4,18 +4,28 @@ import Foundation
 final class LocationsListPresenter: LocationsListPresenterProtocol {
 	private let interactor: LocationsListInteractorProtocol
 	private weak var view: LocationsListViewProtocol?
+	private let loadingDelay: Duration
+	private var loadTask: Task<Void, Never>?
+	private var isLoadingNextPage = false
 
-	init(interactor: LocationsListInteractorProtocol, view: LocationsListViewProtocol) {
+	init(
+		interactor: LocationsListInteractorProtocol,
+		view: LocationsListViewProtocol,
+		loadingDelay: Duration = .zero
+	) {
 		self.interactor = interactor
 		self.view = view
+		self.loadingDelay = loadingDelay
 	}
 
 	func viewDidLoad() {
-		Task { await presentFirstPage() }
+		loadTask?.cancel()
+		loadTask = Task { await presentFirstPage() }
 	}
 
 	func didPullToRefresh() {
-		Task { await presentFirstPage() }
+		loadTask?.cancel()
+		loadTask = Task { await presentFirstPage() }
 	}
 
 	func didReachEndOfList() {
@@ -25,6 +35,7 @@ final class LocationsListPresenter: LocationsListPresenterProtocol {
 	func presentFirstPage() async {
 		view?.showLoading()
 		do {
+			try await Task.sleep(for: loadingDelay)
 			let locations = try await interactor.loadFirstPage()
 			if locations.isEmpty {
 				view?.showEmpty()
@@ -39,6 +50,12 @@ final class LocationsListPresenter: LocationsListPresenterProtocol {
 	}
 
 	func presentNextPage() async {
+		guard !isLoadingNextPage else {
+			return
+		}
+		isLoadingNextPage = true
+		defer { isLoadingNextPage = false }
+
 		guard let next = try? await interactor.loadNextPage(), !next.isEmpty else {
 			return
 		}
