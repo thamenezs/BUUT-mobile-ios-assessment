@@ -1,6 +1,7 @@
 import XCTest
 @testable import LocationsApp
 
+@MainActor
 final class LocationsListRouterTests: XCTestCase {
 	func test_build_returnsNavigationControllerWithListRoot() {
 		let root = LocationsListRouter.build()
