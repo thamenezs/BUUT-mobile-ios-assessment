@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		06805D94399D18A1C51E1275 /* CoreLocationUserLocationProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3AA11D3241BDAFD0B5EE25DC /* CoreLocationUserLocationProvider.swift */; };
 		0C1732EF11DD57E6D70AF388 /* LocationRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9753578607A3ED17D047D261 /* LocationRepository.swift */; };
 		1ACCC65E2600C2750243E4A5 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = E90E2E7B980E5C10129AE732 /* Assets.xcassets */; };
 		200147D02481D95A4B376310 /* Location.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9174D9ACC95A5EC959E58C44 /* Location.swift */; };
@@ -32,6 +33,7 @@
 		BD0FE1DE7C22096E7F5A58ED /* LocationsListPresenterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0147A4639AC34CBA722A4B /* LocationsListPresenterTests.swift */; };
 		C0665DFBA1AB95DDDEEC0AC7 /* HTTPClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 279F88080F3DBF68E5A436E7 /* HTTPClient.swift */; };
 		C18881E39481B00A5BDAFBCD /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0836126EC3BD4ED23B88AA4 /* SceneDelegate.swift */; };
+		C67CB732E4A559836FA7C71B /* UserLocationProviding.swift in Sources */ = {isa = PBXBuildFile; fileRef = B34B92C65D6A1E15617E93E4 /* UserLocationProviding.swift */; };
 		E4B166F3CABA3AA67E7D7397 /* LocationCacheStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 499626CA8DD956C91A2D903A /* LocationCacheStore.swift */; };
 /* End PBXBuildFile section */
 
@@ -47,7 +49,7 @@
 
 /* Begin PBXFileReference section */
 		00467CF18956764844B6035F /* LocationsListPresenter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationsListPresenter.swift; sourceTree = "<group>"; };
-		02136119D183BE0853E31E21 /* LocationsApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = LocationsApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		02136119D183BE0853E31E21 /* LocationsApp.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = LocationsApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		16CCF3D43D5924E153709173 /* LaunchScreen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = LaunchScreen.storyboard; sourceTree = "<group>"; };
 		1B7854BF4B3BCFA5257BAD8A /* LocationsListViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationsListViewController.swift; sourceTree = "<group>"; };
 		1E19439B668CB79DEEF70C6A /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
@@ -56,6 +58,7 @@
 		279F88080F3DBF68E5A436E7 /* HTTPClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HTTPClient.swift; sourceTree = "<group>"; };
 		2EBAE3F05E13616818BDF190 /* LocationViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationViewModel.swift; sourceTree = "<group>"; };
 		30BE30D77A9260AD7E4E3988 /* PresenterInteractorTestHelpers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PresenterInteractorTestHelpers.swift; sourceTree = "<group>"; };
+		3AA11D3241BDAFD0B5EE25DC /* CoreLocationUserLocationProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoreLocationUserLocationProvider.swift; sourceTree = "<group>"; };
 		499626CA8DD956C91A2D903A /* LocationCacheStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationCacheStore.swift; sourceTree = "<group>"; };
 		538A3BBCABCDBE85C7478189 /* DefaultLocationRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DefaultLocationRepository.swift; sourceTree = "<group>"; };
 		5B7621F1DE03031323426C27 /* LocationRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationRow.swift; sourceTree = "<group>"; };
@@ -70,6 +73,7 @@
 		A2F9DF96BADE1869E48C24AD /* LocationsListInteractorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationsListInteractorTests.swift; sourceTree = "<group>"; };
 		A8C611911264F6C4606E0993 /* LocationsListRouterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationsListRouterTests.swift; sourceTree = "<group>"; };
 		AC5E013826C1FAEBE5600951 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		B34B92C65D6A1E15617E93E4 /* UserLocationProviding.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserLocationProviding.swift; sourceTree = "<group>"; };
 		BB0147A4639AC34CBA722A4B /* LocationsListPresenterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationsListPresenterTests.swift; sourceTree = "<group>"; };
 		E0836126EC3BD4ED23B88AA4 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
 		E5EDE781EB7DA3B89B67D421 /* APIError.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIError.swift; sourceTree = "<group>"; };
@@ -91,6 +95,7 @@
 			isa = PBXGroup;
 			children = (
 				F3918B52C938017764F2DFC6 /* Cache */,
+				FD6D20073B6A3EE4359B0560 /* Location */,
 				B22BBDBF704BB7203C3F7F37 /* Network */,
 			);
 			path = Core;
@@ -241,6 +246,15 @@
 			path = LocationsApp;
 			sourceTree = "<group>";
 		};
+		FD6D20073B6A3EE4359B0560 /* Location */ = {
+			isa = PBXGroup;
+			children = (
+				3AA11D3241BDAFD0B5EE25DC /* CoreLocationUserLocationProvider.swift */,
+				B34B92C65D6A1E15617E93E4 /* UserLocationProviding.swift */,
+			);
+			path = Location;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -288,6 +302,8 @@
 			attributes = {
 				BuildIndependentTargetsInParallel = YES;
 				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+				};
 			};
 			buildConfigurationList = 1249B03ADBA4C1D63E70F3BF /* Build configuration list for PBXProject "LocationsApp" */;
 			developmentRegion = en;
@@ -328,6 +344,7 @@
 			files = (
 				9E6B1A2348BCE372BC65817D /* APIError.swift in Sources */,
 				9A0AA8BD8896DDEDD0444F05 /* AppDelegate.swift in Sources */,
+				06805D94399D18A1C51E1275 /* CoreLocationUserLocationProvider.swift in Sources */,
 				7F123D9621FA0A9B1B3955DF /* DefaultLocationRepository.swift in Sources */,
 				4B3823FA9D325253418767AD /* Endpoint.swift in Sources */,
 				C0665DFBA1AB95DDDEEC0AC7 /* HTTPClient.swift in Sources */,
@@ -342,6 +359,7 @@
 				9284B660BAAEB7F9D7AD1409 /* LocationsListViewController.swift in Sources */,
 				C18881E39481B00A5BDAFBCD /* SceneDelegate.swift in Sources */,
 				7D2E1F85E181F4996541B4BD /* URLSessionHTTPClient.swift in Sources */,
+				C67CB732E4A559836FA7C71B /* UserLocationProviding.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -377,7 +395,6 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = 9KK8ARQW28;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = LocationsApp/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -414,7 +431,6 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = 9KK8ARQW28;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = LocationsApp/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (

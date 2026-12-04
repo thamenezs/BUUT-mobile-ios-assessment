@@ -3,6 +3,8 @@ import Foundation
 struct LocationViewModel: Equatable {
 	let title: String
 	let subtitle: String
+	let iconColorName: String
+	let isNearby: Bool
 }
 
 protocol LocationsListViewProtocol: AnyObject {
@@ -24,4 +26,6 @@ protocol LocationsListPresenterProtocol: AnyObject {
 protocol LocationsListInteractorProtocol: AnyObject {
 	func loadFirstPage() async throws -> [Location]
 	func loadNextPage() async throws -> [Location]
+	func nearestLocation(to coordinate: Coordinate) -> Location?
+	func prioritizeNearest(to coordinate: Coordinate) -> (nearby: Location, firstPage: [Location])?
 }

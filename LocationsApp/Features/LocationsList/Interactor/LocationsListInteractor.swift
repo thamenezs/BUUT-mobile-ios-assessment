@@ -1,3 +1,4 @@
+import CoreLocation
 import Foundation
 
 final class LocationsListInteractor: LocationsListInteractorProtocol {
@@ -23,6 +24,28 @@ final class LocationsListInteractor: LocationsListInteractorProtocol {
 		}
 		page += 1
 		return slice(for: page)
+	}
+
+	func nearestLocation(to coordinate: Coordinate) -> Location? {
+		guard !allLocations.isEmpty else {
+			return nil
+		}
+		let userLocation = CLLocation(latitude: coordinate.latitude, longitude: coordinate.longitude)
+		return allLocations.min { lhs, rhs in
+			let left = CLLocation(latitude: lhs.latitude, longitude: lhs.longitude)
+			let right = CLLocation(latitude: rhs.latitude, longitude: rhs.longitude)
+			return userLocation.distance(from: left) < userLocation.distance(from: right)
+		}
+	}
+
+	func prioritizeNearest(to coordinate: Coordinate) -> (nearby: Location, firstPage: [Location])? {
+		guard let nearby = nearestLocation(to: coordinate) else {
+			return nil
+		}
+		allLocations.removeAll { $0 == nearby }
+		allLocations.insert(nearby, at: 0)
+		page = 0
+		return (nearby, slice(for: 0))
 	}
 
 	private func slice(for page: Int) -> [Location] {

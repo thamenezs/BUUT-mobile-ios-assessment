@@ -92,6 +92,14 @@ final class LocationsListViewController: UIViewController {
 		presenter.viewDidDisappear()
 	}
 
+	override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
+		super.traitCollectionDidChange(previousTraitCollection)
+		guard traitCollection.hasDifferentColorAppearance(comparedTo: previousTraitCollection) else {
+			return
+		}
+		applyBrandNavigationBarStyle()
+	}
+
 	private func applyBrandNavigationBarStyle() {
 		guard let navigationBar = navigationController?.navigationBar else {
 			return
@@ -152,7 +160,8 @@ final class LocationsListViewController: UIViewController {
 		refreshControl.endRefreshing()
 		emptyLabel.isHidden = true
 		errorStack.isHidden = true
-		tableView.isHidden = false
+		tableView.isScrollEnabled = true
+		tableView.accessibilityElementsHidden = false
 	}
 }
 
@@ -161,7 +170,9 @@ extension LocationsListViewController: LocationsListViewProtocol {
 		emptyLabel.isHidden = true
 		errorStack.isHidden = true
 		if items.isEmpty {
-			tableView.isHidden = true
+			// Keep the table visible so the large title stays anchored to a scroll view.
+			tableView.isScrollEnabled = false
+			tableView.accessibilityElementsHidden = true
 			loadingIndicator.startAnimating()
 		}
 	}
@@ -188,7 +199,8 @@ extension LocationsListViewController: LocationsListViewProtocol {
 		loadingIndicator.stopAnimating()
 		refreshControl.endRefreshing()
 		tableView.reloadData()
-		tableView.isHidden = true
+		tableView.isScrollEnabled = false
+		tableView.accessibilityElementsHidden = true
 		errorStack.isHidden = true
 		emptyLabel.isHidden = false
 	}
@@ -198,7 +210,8 @@ extension LocationsListViewController: LocationsListViewProtocol {
 		loadingIndicator.stopAnimating()
 		refreshControl.endRefreshing()
 		tableView.reloadData()
-		tableView.isHidden = true
+		tableView.isScrollEnabled = false
+		tableView.accessibilityElementsHidden = true
 		emptyLabel.isHidden = true
 		errorLabel.text = message
 		errorStack.isHidden = false
