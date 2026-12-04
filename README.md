@@ -6,6 +6,9 @@
 An iOS app that lists places from a remote JSON, keeps working offline, and highlights the place nearest to you.\
 UIKit + VIPER, async/await, an on-disk cache, and Core Location.
 
+<img width="1206" height="2622" alt="image" src="https://github.com/user-attachments/assets/6e21928c-408b-4485-8da6-6d43f48118c6" />
+
+
 ---
 
 ## Contents
