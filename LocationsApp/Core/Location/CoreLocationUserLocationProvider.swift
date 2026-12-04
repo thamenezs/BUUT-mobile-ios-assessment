@@ -22,11 +22,11 @@ final class CoreLocationUserLocationProvider: NSObject, UserLocationProviding, C
 				return
 			}
 			self.continuation = continuation
-			scheduleTimeout()
 			switch manager.authorizationStatus {
 			case .authorizedAlways, .authorizedWhenInUse:
-				manager.requestLocation()
+				requestLocationWithTimeout()
 			case .notDetermined:
+				// No timeout while the system prompt is on screen: the user may take a while to answer.
 				manager.requestWhenInUseAuthorization()
 			default:
 				finish(nil)
@@ -40,7 +40,7 @@ final class CoreLocationUserLocationProvider: NSObject, UserLocationProviding, C
 			guard continuation != nil else {
 				return
 			}
-			manager.requestLocation()
+			requestLocationWithTimeout()
 		case .denied, .restricted:
 			finish(nil)
 		default:
@@ -63,6 +63,11 @@ final class CoreLocationUserLocationProvider: NSObject, UserLocationProviding, C
 
 	func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
 		finish(nil)
+	}
+
+	private func requestLocationWithTimeout() {
+		scheduleTimeout()
+		manager.requestLocation()
 	}
 
 	private func scheduleTimeout() {

@@ -51,6 +51,23 @@ final class InteractorStub: LocationsListInteractorProtocol {
 	}
 }
 
+/// Simulates the load being cancelled mid-request: cancels the calling task, then throws what URLSession throws.
+@MainActor
+final class CancelledRequestInteractorStub: LocationsListInteractorProtocol {
+	func loadLocations() async throws -> [Location] {
+		withUnsafeCurrentTask { $0?.cancel() }
+		throw URLError(.cancelled)
+	}
+
+	func nearestLocation(to coordinate: Coordinate) -> Location? {
+		nil
+	}
+
+	func prioritizeNearest(to coordinate: Coordinate) -> (nearby: Location, locations: [Location])? {
+		nil
+	}
+}
+
 final class UserLocationStub: UserLocationProviding {
 	var coordinate: Coordinate?
 

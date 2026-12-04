@@ -105,6 +105,28 @@ final class URLSessionHTTPClientTests: XCTestCase {
 		}
 	}
 
+	func test_defaultSession_usesShortRequestTimeout() {
+		let configuration = URLSessionHTTPClient.defaultSession.configuration
+
+		XCTAssertEqual(configuration.timeoutIntervalForRequest, 10)
+		XCTAssertFalse(configuration.waitsForConnectivity)
+	}
+
+	func test_request_withTimeout_throwsTransport() async {
+		URLProtocolStub.result = .failure(URLError(.timedOut))
+
+		let sut = makeSUT()
+
+		do {
+			_ = try await sut.request(from: .locations)
+			XCTFail("Expected APIError.transport")
+		} catch let error as APIError {
+			XCTAssertEqual(error, .transport)
+		} catch {
+			XCTFail("Expected APIError.transport, got \(error)")
+		}
+	}
+
 	private func makeSUT(
 		isForcedOffline: @escaping () -> Bool = { false }
 	) -> URLSessionHTTPClient {

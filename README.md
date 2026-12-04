@@ -180,7 +180,7 @@ Each decision lists why it was made, the alternative considered, and the trade-o
 
 #### async/await with explicit cancellation
 
-- **Why:** All loading uses structured concurrency. The Presenter keeps a handle to `loadTask`. It cancels that task on refresh and in `viewDidDisappear`. `CancellationError` and `URLError.cancelled` pass through every layer untouched, so a cancelled request never shows the error screen.
+- **Why:** All loading uses structured concurrency. The Presenter keeps a handle to `loadTask`. It cancels that task on refresh and in `viewDidDisappear`. `CancellationError` and `URLError.cancelled` pass through every layer untouched. `URLSession` reports a cancelled request as `URLError.cancelled`, so the Presenter also checks `Task.isCancelled` before showing an error, and a cancelled request never shows the error screen.
 - **Alternative:** Completion handlers or Combine.
 - **Trade-off:** Cancellation must be checked after every `await`. The Presenter ignores cancelled work instead of mapping it to an error state.
 
@@ -189,6 +189,12 @@ Each decision lists why it was made, the alternative considered, and the trade-o
 - **Why:** `APIError` has three cases: `transport` (no connection or forced offline), `invalidResponse` (non-2xx), and `decoding`. The Repository can then decide what may fall back to the cache.
 - **Alternative:** Pass the raw `Error` through.
 - **Trade-off:** Mapping code in `URLSessionHTTPClient`.
+
+#### 10-second request timeout
+
+- **Why:** `URLSession.shared` waits up to 60 s for a stalled request. On a poor network (a lossy connection or captive Wi-Fi) the user would stare at the spinner for a minute while a valid cache sat on disk. `URLSessionHTTPClient.defaultSession` sets `timeoutIntervalForRequest = 10` and `waitsForConnectivity = false`, so a stalled request fails as `transport` and the Repository serves the cache.
+- **Alternative:** Keep the 60 s default, or show the cache first and refresh in the background.
+- **Trade-off:** A very slow but working connection that needs more than 10 s fails over to the cache (or the error state on first run). Showing the cache first is listed under next steps.
 
 #### On-disk cache and offline policy
 
@@ -214,7 +220,7 @@ Each decision lists why it was made, the alternative considered, and the trade-o
 
 #### Location as optional enrichment
 
-- **Why:** The list never waits for GPS. It renders first, and then `CoreLocationUserLocationProvider` makes one `requestLocation()` call. The request uses When-In-Use permission and kilometer accuracy, which is enough to compare cities, faster, and better for the battery. A 5-second timeout and a `nil` result on denied, restricted, or error mean the list stays as it was. The Interactor picks the nearest place with `CLLocation.distance(from:)`.
+- **Why:** The list never waits for GPS. It renders first, and then `CoreLocationUserLocationProvider` makes one `requestLocation()` call. The request uses When-In-Use permission and kilometer accuracy, which is enough to compare cities, faster, and better for the battery. A 5-second timeout on the GPS fix and a `nil` result on denied, restricted, or error mean the list stays as it was. The timeout starts only once permission is granted, never while the system prompt is on screen, so a user who takes a while to answer still gets the badge. The Interactor picks the nearest place with `CLLocation.distance(from:)`.
 - **Alternative:** Block the first render until a location arrives, or ask for Always permission.
 - **Trade-off:** The list can re-order once a second or two after it appears. Denying permission never shows an error, because the feature is a bonus.
 
@@ -353,7 +359,7 @@ Reference coordinates from the payload:
 
 - **Allow** re-orders the list as in tutorial 5.
 - **Don't Allow** leaves it as in tutorial 7.
-- If the prompt stays open for more than 5 seconds, the request times out and the list stays as it is. After you allow, pull to refresh to see the badge.
+- You can leave the prompt open as long as you like: the 5-second timeout starts only after permission is granted, so the badge still appears after **Allow**.
 
 ### 9. Location unavailable or timeout
 
@@ -397,7 +403,7 @@ xcrun simctl location booted clear
 
 ## Automated tests
 
-The suite has **29 unit tests** in `LocationsAppTests`, all with XCTest. No test hits the real network, disk location, or GPS.
+The suite has **32 unit tests** in `LocationsAppTests`, all with XCTest. No test hits the real network, disk location, or GPS.
 
 Run them:
 
@@ -417,10 +423,10 @@ Run them:
 | --- | --- | --- |
 | `LocationDecodingTests` | Entity | Decoding the real payload; `lat`/`long` mapping; a missing `name` becomes `nil` |
 | `FileLocationCacheStoreTests` | Cache | Load with no file returns `nil`; save then load round-trips; save overwrites; an item without a name survives the cache |
-| `URLSessionHTTPClientTests` | Network | 200 returns data; non-2xx throws `invalidResponse`; transport failure throws `transport`; `-forceOffline` throws `transport` (uses `URLProtocolStub`) |
+| `URLSessionHTTPClientTests` | Network | 200 returns data; non-2xx throws `invalidResponse`; transport failure throws `transport`; `-forceOffline` throws `transport`; a timeout throws `transport`; the default session uses a 10 s request timeout (uses `URLProtocolStub`) |
 | `DefaultLocationRepositoryTests` | Repository | Success returns data and saves the cache; network failure falls back to the cache; failure with no cache throws; invalid JSON throws `decoding` with or without a cache |
 | `LocationsListInteractorTests` | Interactor | Full list load; repository errors propagate; nearest place; nearest before load is `nil`; prioritizing moves the nearest to the front and returns the full list |
-| `LocationsListPresenterTests` | Presenter | Success shows mapped items; empty state; error state; fallback title for a missing name; marks and moves the nearest place; no coordinate leaves the badge off; nearby enrichment keeps all four cities visible |
+| `LocationsListPresenterTests` | Presenter | Success shows mapped items; empty state; error state; fallback title for a missing name; marks and moves the nearest place; no coordinate leaves the badge off; nearby enrichment keeps all four cities visible; a cancelled request never shows the error state |
 | `LocationsListRouterTests` | Router | `build()` returns a navigation controller with the list as its root |
 
 Test doubles (in `PresenterInteractorTestHelpers.swift`, `DefaultLocationRepositoryTests.swift`, and `URLSessionHTTPClientTests.swift`):
@@ -439,6 +445,7 @@ The View is not unit tested. It only renders what the Presenter hands it, and th
 
 ## Known limitations and next steps
 
+- **Cache-first rendering.** Show the cached list immediately and refresh from the network in the background.
 - **Swift 6 language mode.** Turn on complete strict concurrency and mark the remaining types `Sendable`.
 - **Swift Testing.** Port one suite, such as decoding or the Interactor, to `@Test`/`#expect` to show a migration path next to XCTest.
 - **Server-side pagination.** When the backend exposes a cursor or page API, add it in `LocationRepository`. The View stays a simple full-list renderer.

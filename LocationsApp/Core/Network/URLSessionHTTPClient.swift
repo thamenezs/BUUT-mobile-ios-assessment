@@ -1,13 +1,21 @@
 import Foundation
 
 final class URLSessionHTTPClient: HTTPClient {
+	/// Fails a stalled request after 10 s (default is 60 s) so the repository can fall back to the cache quickly.
+	static let defaultSession: URLSession = {
+		let configuration = URLSessionConfiguration.default
+		configuration.timeoutIntervalForRequest = 10
+		configuration.waitsForConnectivity = false
+		return URLSession(configuration: configuration)
+	}()
+
 	private let session: URLSession
 	/// Launch argument `-forceOffline` makes the client fail before hitting the network.
 	/// Use the `LocationsApp Offline` scheme to exercise the disk cache in Simulator.
 	private let isForcedOffline: () -> Bool
 
 	init(
-		session: URLSession = .shared,
+		session: URLSession = URLSessionHTTPClient.defaultSession,
 		isForcedOffline: @escaping () -> Bool = {
 			ProcessInfo.processInfo.arguments.contains("-forceOffline")
 		}

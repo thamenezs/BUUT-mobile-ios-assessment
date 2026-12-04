@@ -57,6 +57,10 @@ final class LocationsListPresenter: LocationsListPresenterProtocol {
 		} catch is CancellationError {
 			return
 		} catch {
+			// URLSession reports a cancelled request as URLError(.cancelled), not CancellationError.
+			guard !Task.isCancelled else {
+				return
+			}
 			view?.showError(message: "Couldn't load locations. Check your connection and try again.")
 		}
 	}

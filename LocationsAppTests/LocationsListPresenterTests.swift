@@ -62,6 +62,19 @@ final class LocationsListPresenterTests: XCTestCase {
 		)
 	}
 
+	func test_presentLocations_whenRequestIsCancelled_doesNotShowError() async {
+		let view = ViewSpy()
+		let sut = LocationsListPresenter(
+			interactor: CancelledRequestInteractorStub(),
+			view: view,
+			userLocation: UserLocationStub()
+		)
+
+		await Task { await sut.presentLocations() }.value
+
+		XCTAssertEqual(view.calls, [.loading])
+	}
+
 	func test_map_missingName_usesFallbackTitle() {
 		let location = Location(name: nil, latitude: 40.43, longitude: -3.74)
 
