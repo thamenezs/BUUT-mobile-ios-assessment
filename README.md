@@ -64,8 +64,6 @@ cd required && xcodegen generate
 
 The tutorials assume a booted iPhone simulator. Commands use `booted`, so they target whichever simulator is running.
 
-> **Tip:** Every list load waits 2 seconds on purpose so you can see the spinner. See [the loading delay decision](ARCHITECTURE.md#deliberate-2-second-loading-delay).
-
 Reference coordinates from the payload:
 
 | Place | Latitude, longitude |
@@ -82,7 +80,7 @@ Reference coordinates from the payload:
 1. Run the **LocationsApp** scheme with the Mac online.
 2. If you're asked for location access, tap **Don't Allow** for now. [Tutorial 5](#5-location-allowed) covers the allowed case.
 
-**Expected:** A purple spinner shows for about 2 seconds. Then all four places appear as rounded cards under a purple **Locations** title: Amsterdam, Mumbai, Copenhagen, and *Unnamed location*. The response is now cached on disk.
+**Expected:** A purple spinner shows briefly while the request runs. Then all four places appear as rounded cards under a purple **Locations** title: Amsterdam, Mumbai, Copenhagen, and *Unnamed location*. The response is now cached on disk.
 
 ### 2. Pull to refresh
 
@@ -234,7 +232,6 @@ xcrun simctl location booted clear
 - **Cache expiry.** Add a timestamp and a maximum age, and show a "last updated" hint when serving cached data.
 - **Distance in the UI.** Show "2.3 km away" on each card, not only a badge on the nearest one.
 - **UI tests.** Add a small XCUITest smoke test using the `-forceOffline` argument and a simulated location.
-- **Remove the demo loading delay** before a real release.
 
 ## Improved version (`improved/`)
 
@@ -261,7 +258,6 @@ Schemes: **LocationsImproved** (normal) and **LocationsImproved Offline** (passe
 | Tests | XCTest, 32 tests | Swift Testing (`@Test`, `#expect`, parameterized), 16 tests |
 | Distance | `CLLocation.distance(from:)` in the Interactor | Pure haversine function in the Domain (no CoreLocation import) |
 | `-forceOffline` | Compiled into every build | Compiled only in `#if DEBUG` |
-| Loading delay | 2 s demo delay | None |
 
 ### Structure
 

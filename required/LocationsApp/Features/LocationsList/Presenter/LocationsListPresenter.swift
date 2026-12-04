@@ -7,7 +7,6 @@ final class LocationsListPresenter: LocationsListPresenterProtocol {
 	private let interactor: LocationsListInteractorProtocol
 	private let userLocation: UserLocationProviding
 	private weak var view: LocationsListViewProtocol?
-	private let loadingDelay: Duration
 	private var loadTask: Task<Void, Never>?
 	private var displayedLocations: [Location] = []
 	private var nearbyLocation: Location?
@@ -15,13 +14,11 @@ final class LocationsListPresenter: LocationsListPresenterProtocol {
 	init(
 		interactor: LocationsListInteractorProtocol,
 		view: LocationsListViewProtocol,
-		userLocation: UserLocationProviding,
-		loadingDelay: Duration = .zero
+		userLocation: UserLocationProviding
 	) {
 		self.interactor = interactor
 		self.view = view
 		self.userLocation = userLocation
-		self.loadingDelay = loadingDelay
 	}
 
 	func viewDidLoad() {
@@ -43,8 +40,6 @@ final class LocationsListPresenter: LocationsListPresenterProtocol {
 		nearbyLocation = nil
 		displayedLocations = []
 		do {
-			try await Task.sleep(for: loadingDelay)
-			try Task.checkCancellation()
 			let locations = try await interactor.loadLocations()
 			try Task.checkCancellation()
 			if locations.isEmpty {

@@ -171,12 +171,6 @@ Each decision lists why it was made, the alternative considered, and the trade-o
 - **Alternative:** Keep artificial slices for a paging demo, or block rendering until GPS finishes.
 - **Trade-off:** There is no end-of-list prefetch to show. When the backend gains a cursor API, real pagination belongs in `LocationRepository`, without rewriting the View.
 
-#### Deliberate 2-second loading delay
-
-- **Why:** The real request takes milliseconds, so the loading state would never be visible. The Router injects `loadingDelay: .seconds(2)` so the reviewer can see it. Tests inject `.zero`.
-- **Alternative:** No delay.
-- **Trade-off:** The app is slower on purpose. To remove the delay, change one argument in `LocationsListRouter`.
-
 #### Location as optional enrichment
 
 - **Why:** The list never waits for GPS. It renders first, and then `CoreLocationUserLocationProvider` makes one `requestLocation()` call. The request uses When-In-Use permission and kilometer accuracy, which is enough to compare cities, faster, and better for the battery. A 5-second timeout on the GPS fix and a `nil` result on denied, restricted, or error mean the list stays as it was. The timeout starts only once permission is granted, never while the system prompt is on screen, so a user who takes a while to answer still gets the badge. The Interactor picks the nearest place with `CLLocation.distance(from:)`.

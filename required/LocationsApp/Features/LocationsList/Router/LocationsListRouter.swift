@@ -11,8 +11,7 @@ enum LocationsListRouter {
 		let presenter = LocationsListPresenter(
 			interactor: interactor,
 			view: view,
-			userLocation: CoreLocationUserLocationProvider(),
-			loadingDelay: .seconds(2)
+			userLocation: CoreLocationUserLocationProvider()
 		)
 		view.presenter = presenter
 		let navigationController = UINavigationController(rootViewController: view)
