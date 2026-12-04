@@ -42,6 +42,7 @@ final class LocationsListPresenter: LocationsListPresenterProtocol {
 	}
 
 	func didReachEndOfList() {
+		nextPageTask?.cancel()
 		nextPageTask = Task { await presentNextPage() }
 	}
 

@@ -23,6 +23,7 @@ protocol LocationsListPresenterProtocol: AnyObject {
 	func didReachEndOfList()
 }
 
+@MainActor
 protocol LocationsListInteractorProtocol: AnyObject {
 	func loadFirstPage() async throws -> [Location]
 	func loadNextPage() async throws -> [Location]

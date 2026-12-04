@@ -1,9 +1,13 @@
 import CoreLocation
 import Foundation
 
+@MainActor
 final class CoreLocationUserLocationProvider: NSObject, UserLocationProviding, CLLocationManagerDelegate {
+	private static let requestTimeout: Duration = .seconds(5)
+
 	private let manager = CLLocationManager()
 	private var continuation: CheckedContinuation<Coordinate?, Never>?
+	private var timeoutTask: Task<Void, Never>?
 
 	override init() {
 		super.init()
@@ -18,6 +22,7 @@ final class CoreLocationUserLocationProvider: NSObject, UserLocationProviding, C
 				return
 			}
 			self.continuation = continuation
+			scheduleTimeout()
 			switch manager.authorizationStatus {
 			case .authorizedAlways, .authorizedWhenInUse:
 				manager.requestLocation()
@@ -32,6 +37,9 @@ final class CoreLocationUserLocationProvider: NSObject, UserLocationProviding, C
 	func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
 		switch manager.authorizationStatus {
 		case .authorizedAlways, .authorizedWhenInUse:
+			guard continuation != nil else {
+				return
+			}
 			manager.requestLocation()
 		case .denied, .restricted:
 			finish(nil)
@@ -57,8 +65,24 @@ final class CoreLocationUserLocationProvider: NSObject, UserLocationProviding, C
 		finish(nil)
 	}
 
+	private func scheduleTimeout() {
+		timeoutTask?.cancel()
+		timeoutTask = Task { [weak self] in
+			try? await Task.sleep(for: Self.requestTimeout)
+			guard !Task.isCancelled else {
+				return
+			}
+			await self?.finish(nil)
+		}
+	}
+
 	private func finish(_ coordinate: Coordinate?) {
-		continuation?.resume(returning: coordinate)
-		continuation = nil
+		timeoutTask?.cancel()
+		timeoutTask = nil
+		guard let continuation else {
+			return
+		}
+		self.continuation = nil
+		continuation.resume(returning: coordinate)
 	}
 }

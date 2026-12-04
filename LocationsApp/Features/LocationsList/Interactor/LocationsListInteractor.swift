@@ -1,6 +1,7 @@
 import CoreLocation
 import Foundation
 
+@MainActor
 final class LocationsListInteractor: LocationsListInteractorProtocol {
 	private let repository: LocationRepository
 	private let pageSize: Int

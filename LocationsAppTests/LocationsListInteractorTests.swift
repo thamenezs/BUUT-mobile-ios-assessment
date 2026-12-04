@@ -1,6 +1,7 @@
 import XCTest
 @testable import LocationsApp
 
+@MainActor
 final class LocationsListInteractorTests: XCTestCase {
 	func test_loadFirstPage_returnsOnlyPageSizeItems() async throws {
 		let locations = makeFourLocations()

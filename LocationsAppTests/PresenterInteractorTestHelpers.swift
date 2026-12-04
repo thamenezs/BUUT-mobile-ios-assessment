@@ -13,6 +13,7 @@ final class LocationRepositoryStub: LocationRepository {
 	}
 }
 
+@MainActor
 final class InteractorStub: LocationsListInteractorProtocol {
 	private var pages: [[Location]]
 	private var allLocations: [Location]

@@ -83,6 +83,9 @@ final class LocationsListViewController: UIViewController {
 		navigationItem.largeTitleDisplayMode = .always
 		view.backgroundColor = .systemGroupedBackground
 		applyBrandNavigationBarStyle()
+		registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (self: Self, _: UITraitCollection) in
+			self.applyBrandNavigationBarStyle()
+		}
 		setupLayout()
 		presenter.viewDidLoad()
 	}
@@ -92,18 +95,7 @@ final class LocationsListViewController: UIViewController {
 		presenter.viewDidDisappear()
 	}
 
-	override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
-		super.traitCollectionDidChange(previousTraitCollection)
-		guard traitCollection.hasDifferentColorAppearance(comparedTo: previousTraitCollection) else {
-			return
-		}
-		applyBrandNavigationBarStyle()
-	}
-
 	private func applyBrandNavigationBarStyle() {
-		guard let navigationBar = navigationController?.navigationBar else {
-			return
-		}
 		let brandColor = UIColor(named: "BrandColor") ?? .systemPurple
 		let appearance = UINavigationBarAppearance()
 		appearance.configureWithDefaultBackground()
@@ -115,9 +107,11 @@ final class LocationsListViewController: UIViewController {
 			.foregroundColor: brandColor,
 			.font: UIFont.systemFont(ofSize: 17, weight: .bold).rounded()
 		]
-		navigationBar.standardAppearance = appearance
-		navigationBar.scrollEdgeAppearance = appearance
-		navigationBar.tintColor = brandColor
+		navigationItem.standardAppearance = appearance
+		navigationItem.scrollEdgeAppearance = appearance
+		navigationItem.compactAppearance = appearance
+		navigationItem.compactScrollEdgeAppearance = appearance
+		navigationController?.navigationBar.tintColor = brandColor
 	}
 
 	private func setupLayout() {
