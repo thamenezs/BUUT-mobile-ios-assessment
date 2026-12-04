@@ -10,7 +10,6 @@ final class LocationsListViewController: UIViewController {
 		let tableView = UITableView(frame: .zero, style: .insetGrouped)
 		tableView.translatesAutoresizingMaskIntoConstraints = false
 		tableView.dataSource = self
-		tableView.delegate = self
 		tableView.separatorStyle = .none
 		tableView.backgroundColor = .systemGroupedBackground
 		tableView.register(UITableViewCell.self, forCellReuseIdentifier: "LocationCell")
@@ -177,17 +176,6 @@ extension LocationsListViewController: LocationsListViewProtocol {
 		tableView.reloadData()
 	}
 
-	func append(items: [LocationViewModel]) {
-		guard !items.isEmpty else {
-			return
-		}
-		let start = self.items.count
-		self.items.append(contentsOf: items)
-		let indexPaths = (start..<self.items.count).map { IndexPath(row: $0, section: 0) }
-		showContent()
-		tableView.insertRows(at: indexPaths, with: .automatic)
-	}
-
 	func showEmpty() {
 		items = []
 		loadingIndicator.stopAnimating()
@@ -212,7 +200,7 @@ extension LocationsListViewController: LocationsListViewProtocol {
 	}
 }
 
-extension LocationsListViewController: UITableViewDataSource, UITableViewDelegate {
+extension LocationsListViewController: UITableViewDataSource {
 	func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
 		items.count
 	}
@@ -227,13 +215,6 @@ extension LocationsListViewController: UITableViewDataSource, UITableViewDelegat
 		}
 		.margins(.all, 8)
 		return cell
-	}
-
-	func tableView(_ tableView: UITableView, willDisplay cell: UITableViewCell, forRowAt indexPath: IndexPath) {
-		guard indexPath.row == items.count - 1 else {
-			return
-		}
-		presenter.didReachEndOfList()
 	}
 }
 

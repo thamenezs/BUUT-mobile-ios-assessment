@@ -9,9 +9,6 @@ final class LocationsListPresenter: LocationsListPresenterProtocol {
 	private weak var view: LocationsListViewProtocol?
 	private let loadingDelay: Duration
 	private var loadTask: Task<Void, Never>?
-	private var nextPageTask: Task<Void, Never>?
-	private var isLoadingNextPage = false
-	private var listEpoch = 0
 	private var displayedLocations: [Location] = []
 	private var nearbyLocation: Location?
 
@@ -28,33 +25,27 @@ final class LocationsListPresenter: LocationsListPresenterProtocol {
 	}
 
 	func viewDidLoad() {
-		cancelInFlightWork()
-		loadTask = Task { await presentFirstPage() }
+		loadTask?.cancel()
+		loadTask = Task { await presentLocations() }
 	}
 
 	func viewDidDisappear() {
-		cancelInFlightWork()
+		loadTask?.cancel()
 	}
 
 	func didPullToRefresh() {
-		cancelInFlightWork()
-		loadTask = Task { await presentFirstPage() }
+		loadTask?.cancel()
+		loadTask = Task { await presentLocations() }
 	}
 
-	func didReachEndOfList() {
-		nextPageTask?.cancel()
-		nextPageTask = Task { await presentNextPage() }
-	}
-
-	func presentFirstPage() async {
+	func presentLocations() async {
 		view?.showLoading()
 		nearbyLocation = nil
 		displayedLocations = []
-		listEpoch += 1
 		do {
 			try await Task.sleep(for: loadingDelay)
 			try Task.checkCancellation()
-			let locations = try await interactor.loadFirstPage()
+			let locations = try await interactor.loadLocations()
 			try Task.checkCancellation()
 			if locations.isEmpty {
 				view?.showEmpty()
@@ -68,24 +59,6 @@ final class LocationsListPresenter: LocationsListPresenterProtocol {
 		} catch {
 			view?.showError(message: "Couldn't load locations. Check your connection and try again.")
 		}
-	}
-
-	func presentNextPage() async {
-		guard !isLoadingNextPage else {
-			return
-		}
-		let epoch = listEpoch
-		isLoadingNextPage = true
-		defer { isLoadingNextPage = false }
-
-		guard let next = try? await interactor.loadNextPage(), !next.isEmpty else {
-			return
-		}
-		guard !Task.isCancelled, epoch == listEpoch else {
-			return
-		}
-		displayedLocations.append(contentsOf: next)
-		view?.append(items: next.map { Self.map($0, isNearby: isNearby($0)) })
 	}
 
 	static func map(_ location: Location, isNearby: Bool = false) -> LocationViewModel {
@@ -110,16 +83,11 @@ final class LocationsListPresenter: LocationsListPresenterProtocol {
 		guard !Task.isCancelled else {
 			return
 		}
-
-		nextPageTask?.cancel()
-		isLoadingNextPage = false
-		listEpoch += 1
-
 		guard let prioritized = interactor.prioritizeNearest(to: coordinate) else {
 			return
 		}
 		nearbyLocation = prioritized.nearby
-		displayedLocations = prioritized.firstPage
+		displayedLocations = prioritized.locations
 		view?.show(items: mapDisplayed())
 	}
 
@@ -129,10 +97,5 @@ final class LocationsListPresenter: LocationsListPresenterProtocol {
 
 	private func isNearby(_ location: Location) -> Bool {
 		location == nearbyLocation
-	}
-
-	private func cancelInFlightWork() {
-		loadTask?.cancel()
-		nextPageTask?.cancel()
 	}
 }

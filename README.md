@@ -4,7 +4,7 @@
 # Locations
 
 An iOS app that lists places from a remote JSON, keeps working offline, and highlights the place nearest to you.\
-UIKit + VIPER, async/await, an on-disk cache, client-side pagination, and Core Location.
+UIKit + VIPER, async/await, an on-disk cache, and Core Location.
 
 ---
 
@@ -59,7 +59,6 @@ xcodegen generate
 
 - **Location list** loaded from `locations.json`. A place without a `name` shows up as *Unnamed location*.
 - **Offline support.** The last successful response is saved to disk and served when the network fails.
-- **Client-side pagination.** The app shows two items per page and loads the next page when the last row appears.
 - **Pull to refresh.**
 - **Nearest place.** With location permission, the closest place moves to the top of the list and gets a **Near you** badge.
 - **Loading, empty, and error states** written in plain language, with a **Try again** button.
@@ -80,7 +79,7 @@ LocationsApp/
 ├── Features/LocationsList/
 │   ├── Entity/               Location, LocationsResponse (Codable)
 │   ├── Repository/           LocationRepository protocol, DefaultLocationRepository (network + cache policy)
-│   ├── Interactor/           Pagination and nearest-place logic
+│   ├── Interactor/           Full-list load and nearest-place logic
 │   ├── Presenter/            View models, view/presenter/interactor contracts, state orchestration
 │   ├── View/                 LocationsListViewController (UIKit), LocationRow (SwiftUI)
 │   └── Router/               Assembles the module and its dependencies
@@ -91,7 +90,7 @@ LocationsApp/
 flowchart LR
     V[View<br/>LocationsListViewController] -- user events --> P[Presenter]
     P -- view models --> V
-    P --> I[Interactor<br/>pages + nearest]
+    P --> I[Interactor<br/>list + nearest]
     P --> UL[UserLocationProviding<br/>Core Location]
     I --> R[LocationRepository]
     R --> H[HTTPClient<br/>URLSession]
@@ -99,15 +98,15 @@ flowchart LR
     RT[Router] -. builds .-> V & P & I & R
 ```
 
-**Loading the first page**
+**Loading the list**
 
 1. `viewDidLoad` tells the Presenter to show the loading state.
 2. The Interactor asks the Repository for data. The Repository tries the network first.
    - If the request succeeds, it saves the cache and returns the data.
    - If the request fails, it returns the cache.
    - If there is no cache either, it throws.
-3. The Interactor returns the first slice of two items. The View shows the list.
-4. The Presenter then asks for the user's position. If a coordinate arrives, the Interactor moves the nearest place to the top. The Presenter then re-renders the first page with the **Near you** badge.
+3. The Interactor returns the full list. The View shows every place.
+4. The Presenter then asks for the user's position. If a coordinate arrives, the Interactor moves the nearest place to the top and returns the full reordered list. The Presenter re-renders with the **Near you** badge.
 
 ## Technical decisions
 
@@ -155,7 +154,7 @@ Each decision lists why it was made, the alternative considered, and the trade-o
 
 #### UIKit as the base, with one SwiftUI component
 
-- **Why:** The screen is a `UITableView` (`.insetGrouped`) driven by UIKit. That shows control over the lifecycle, data source, prefetch trigger (`willDisplay`), and refresh control. Each row is a small SwiftUI view (`LocationRow`) hosted with `UIHostingConfiguration`, which shows the UIKit ↔ SwiftUI bridge without moving logic into SwiftUI.
+- **Why:** The screen is a `UITableView` (`.insetGrouped`) driven by UIKit. That shows control over the lifecycle, data source, and refresh control. Each row is a small SwiftUI view (`LocationRow`) hosted with `UIHostingConfiguration`, which shows the UIKit ↔ SwiftUI bridge without moving logic into SwiftUI.
 - **Alternative:** A pure SwiftUI `List`, or fully custom UIKit cells.
 - **Trade-off:** It mixes two UI frameworks. To contain that, SwiftUI is limited to one presentational view that holds no state.
 
@@ -169,7 +168,7 @@ Each decision lists why it was made, the alternative considered, and the trade-o
 
 #### VIPER
 
-- **Why:** Clear contracts between View, Interactor, Presenter, Entity, and Router make every layer testable with fakes. The View only renders. The Presenter owns screen state. The Interactor owns business rules (paging, nearest place). The Router owns assembly.
+- **Why:** Clear contracts between View, Interactor, Presenter, Entity, and Router make every layer testable with fakes. The View only renders. The Presenter owns screen state. The Interactor owns business rules (full list, nearest place). The Router owns assembly.
 - **Alternative:** MVVM with async/await, or MVC.
 - **Trade-off:** More files and boilerplate for a single screen, in exchange for strict boundaries and tests that don't touch the UI.
 
@@ -181,9 +180,9 @@ Each decision lists why it was made, the alternative considered, and the trade-o
 
 #### async/await with explicit cancellation
 
-- **Why:** All loading uses structured concurrency. The Presenter keeps handles to `loadTask` and `nextPageTask`. It cancels them on refresh and in `viewDidDisappear`, and a `listEpoch` counter discards stale page results after the list resets. `CancellationError` and `URLError.cancelled` pass through every layer untouched, so a cancelled request never shows the error screen.
+- **Why:** All loading uses structured concurrency. The Presenter keeps a handle to `loadTask`. It cancels that task on refresh and in `viewDidDisappear`. `CancellationError` and `URLError.cancelled` pass through every layer untouched, so a cancelled request never shows the error screen.
 - **Alternative:** Completion handlers or Combine.
-- **Trade-off:** Race conditions need deliberate guards (`listEpoch`, `isLoadingNextPage`). A unit test covers the race between location enrichment and pagination.
+- **Trade-off:** Cancellation must be checked after every `await`. The Presenter ignores cancelled work instead of mapping it to an error state.
 
 #### Typed network errors
 
@@ -201,11 +200,11 @@ Each decision lists why it was made, the alternative considered, and the trade-o
 - **Alternative:** `URLCache`, Core Data, or SwiftData.
 - **Trade-off:** There is no expiry or size management, which is fine for four items. `URLCache` would depend on HTTP cache headers that GitHub raw doesn't control well, and a database would be overkill.
 
-#### Client-side pagination
+#### Why there is no client-side pagination
 
-- **Why:** The endpoint has no paging. The Interactor loads everything once and hands out slices of `pageSize = 2`. The View calls `didReachEndOfList` when the last row is about to appear. This shows the paging design (page state, end-of-list trigger, guard against duplicate loads) on a backend that doesn't support it.
-- **Alternative:** Show everything at once.
-- **Trade-off:** Paging four items isn't realistic. However, `LocationRepository` can switch to server cursors without the View or Presenter changing.
+- **Why:** The endpoint does not page. The payload has four places, which fit on a phone screen. An earlier client-side `pageSize = 2` slice existed only to show the technique. On current tall simulators the second page loaded as soon as the list appeared, so the demo of scrolling for the next page never happened. An iPhone SE simulator was not available in this Xcode install to demonstrate that scroll. The fake pages also hid items after the nearby re-order and raced with GPS enrichment, which produced duplicate cells and a refresh that stuck at two cities. The list now comes back whole from the repository; nearby only reorders it.
+- **Alternative:** Keep artificial slices for a paging demo, or block rendering until GPS finishes.
+- **Trade-off:** There is no end-of-list prefetch to show. When the backend gains a cursor API, real pagination belongs in `LocationRepository`, without rewriting the View.
 
 #### Deliberate 2-second loading delay
 
@@ -227,7 +226,7 @@ Each decision lists why it was made, the alternative considered, and the trade-o
 
 #### XCTest with hand-written fakes
 
-- **Why:** XCTest is still the standard in most iOS codebases. Fakes such as `HTTPClientStub`, `CacheStoreSpy`, `URLProtocolStub`, `ViewSpy`, and `GatedUserLocationStub` are small, readable, and need no dependencies.
+- **Why:** XCTest is still the standard in most iOS codebases. Fakes such as `HTTPClientStub`, `CacheStoreSpy`, `URLProtocolStub`, `ViewSpy`, and `UserLocationStub` are small, readable, and need no dependencies.
 - **Alternative:** Swift Testing, or a mocking framework.
 - **Trade-off:** There is more test boilerplate. Swift Testing is listed under next steps.
 
@@ -251,39 +250,30 @@ Reference coordinates from the payload:
 **Goal:** Check the happy path and the loading state.
 
 1. Run the **LocationsApp** scheme with the Mac online.
-2. If you're asked for location access, tap **Don't Allow** for now. [Tutorial 6](#6-location-allowed) covers the allowed case.
+2. If you're asked for location access, tap **Don't Allow** for now. [Tutorial 5](#5-location-allowed) covers the allowed case.
 
-**Expected:** A purple spinner shows for about 2 seconds. Then **Amsterdam** and **Mumbai** appear as rounded cards under a purple **Locations** title. The response is now cached on disk.
+**Expected:** A purple spinner shows for about 2 seconds. Then all four places appear as rounded cards under a purple **Locations** title: Amsterdam, Mumbai, Copenhagen, and *Unnamed location*. The response is now cached on disk.
 
-### 2. Pagination
-
-**Goal:** Check that the next page loads when the end of the list is reached.
-
-1. Start from tutorial 1, with two cards visible.
-2. The second card is the last row, so the next page loads as soon as it appears.
-
-**Expected:** **Copenhagen** and **Unnamed location** are appended right away, for 4 cards in total. Scrolling further doesn't duplicate rows.
-
-### 3. Pull to refresh
+### 2. Pull to refresh
 
 **Goal:** Check that the list reloads from scratch.
 
 1. Drag the list down and let go.
 
-**Expected:** A purple refresh spinner appears, the list resets to the first page, and paging works again. A refresh in the middle of a load cancels the old load, so you never see duplicate or mixed rows.
+**Expected:** A purple refresh spinner appears and the full list reloads. A refresh in the middle of a load cancels the old load, so you never see duplicate or mixed rows.
 
-### 4. Offline with cache
+### 3. Offline with cache
 
 **Goal:** Check that the app works without a network after a successful load.
 
 1. Run tutorial 1 at least once so the cache exists.
 2. Switch the scheme to **LocationsApp Offline** (**Product ▸ Scheme ▸ LocationsApp Offline**) and press **⌘R**.
 
-**Expected:** The same list appears from `locations-cache.json`, with pagination and pull to refresh still working. No error appears.
+**Expected:** The same full list appears from `locations-cache.json`, with pull to refresh still working. No error appears.
 
 > Other ways to go offline: airplane mode on a real device, or **Network Link Conditioner ▸ 100% Loss** on the Mac (Xcode ▸ Open Developer Tool ▸ More Developer Tools… ▸ Additional Tools).
 
-### 5. Offline without cache
+### 4. Offline without cache
 
 **Goal:** Check the error state and the recovery path.
 
@@ -300,7 +290,7 @@ Reference coordinates from the payload:
 
 **Expected:** The list loads and the cache is written.
 
-### 6. Location allowed
+### 5. Location allowed
 
 **Goal:** Check that the nearest place moves to the top with a **Near you** badge.
 
@@ -318,11 +308,9 @@ Reference coordinates from the payload:
    ```
 3. Run the **LocationsApp** scheme.
 
-**Expected:** The list first shows all four places. Shortly after, the list resets to its first page: **Copenhagen** at the top with a **Near you** badge, a location-arrow icon, a colored border, and a stronger shadow, followed by Amsterdam.
+**Expected:** The list first shows all four places. Shortly after, **Copenhagen** moves to the top with a **Near you** badge, a location-arrow icon, a colored border, and a stronger shadow. The other three places stay visible beneath it.
 
-> **Known issue:** after this re-order only the first page (2 cards) stays on screen and the remaining places don't load, because no new end-of-list event fires. See [Known limitations](#known-limitations-and-next-steps).
-
-### 7. Change location
+### 6. Change location
 
 **Goal:** Check that the nearest place updates after a refresh.
 
@@ -333,9 +321,9 @@ Reference coordinates from the payload:
    ```
 2. Pull to refresh.
 
-**Expected:** **Mumbai** is now at the top with the **Near you** badge. Try `40.42,-3.70` (Madrid) to see **Unnamed location** take the badge.
+**Expected:** **Mumbai** is now at the top with the **Near you** badge. Try `40.42,-3.70` (Madrid) to see **Unnamed location** take the badge. All four places remain visible.
 
-### 8. Location denied
+### 7. Location denied
 
 **Goal:** Check that denying permission doesn't break anything or show an error.
 
@@ -350,7 +338,7 @@ Reference coordinates from the payload:
 
 **Expected:** The plain list shows in its original order (Amsterdam, Mumbai, …) with no badge, no alert, and no error state.
 
-### 9. First permission prompt (not determined)
+### 8. First permission prompt (not determined)
 
 **Goal:** Check the first-run permission flow.
 
@@ -363,15 +351,15 @@ Reference coordinates from the payload:
 
 **Expected:** The list appears first. Then the system prompt shows: *"Locations uses your position to highlight the closest place in the list."*
 
-- **Allow** re-orders the list as in tutorial 6.
-- **Don't Allow** leaves it as in tutorial 8.
+- **Allow** re-orders the list as in tutorial 5.
+- **Don't Allow** leaves it as in tutorial 7.
 - If the prompt stays open for more than 5 seconds, the request times out and the list stays as it is. After you allow, pull to refresh to see the badge.
 
-### 10. Location unavailable or timeout
+### 9. Location unavailable or timeout
 
 **Goal:** Check that a missing GPS fix doesn't block or break the list.
 
-1. Grant permission (see tutorial 6), then clear the simulated position:
+1. Grant permission (see tutorial 5), then clear the simulated position:
 
    ```bash
    xcrun simctl location booted clear
@@ -382,16 +370,16 @@ Reference coordinates from the payload:
 
 **Expected:** The list shows in its original order. About 5 seconds later the location request gives up quietly, and no badge or error appears.
 
-### 11. Offline and location together
+### 10. Offline and location together
 
 **Goal:** Check that the cache and the nearest-place logic work together.
 
-1. Make sure the cache exists (tutorial 1) and location is allowed and set (tutorial 6).
+1. Make sure the cache exists (tutorial 1) and location is allowed and set (tutorial 5).
 2. Run the **LocationsApp Offline** scheme.
 
-**Expected:** The cached list loads and the nearest place still moves to the top with the badge (same first-page-only behavior as tutorial 6). Distance is computed on the device, so no network is needed.
+**Expected:** The cached list loads and the nearest place still moves to the top with the badge. All four places stay visible. Distance is computed on the device, so no network is needed.
 
-### 12. Dark mode, Dynamic Type, and VoiceOver
+### 11. Dark mode, Dynamic Type, and VoiceOver
 
 **Goal:** Check how the app adapts and its accessibility.
 
@@ -409,7 +397,7 @@ xcrun simctl location booted clear
 
 ## Automated tests
 
-The suite has **32 unit tests** in `LocationsAppTests`, all with XCTest. No test hits the real network, disk location, or GPS.
+The suite has **29 unit tests** in `LocationsAppTests`, all with XCTest. No test hits the real network, disk location, or GPS.
 
 Run them:
 
@@ -431,8 +419,8 @@ Run them:
 | `FileLocationCacheStoreTests` | Cache | Load with no file returns `nil`; save then load round-trips; save overwrites; an item without a name survives the cache |
 | `URLSessionHTTPClientTests` | Network | 200 returns data; non-2xx throws `invalidResponse`; transport failure throws `transport`; `-forceOffline` throws `transport` (uses `URLProtocolStub`) |
 | `DefaultLocationRepositoryTests` | Repository | Success returns data and saves the cache; network failure falls back to the cache; failure with no cache throws; invalid JSON throws `decoding` with or without a cache |
-| `LocationsListInteractorTests` | Interactor | First page respects `pageSize`; next page returns the following slice; past the end returns empty; repository errors propagate; nearest place; nearest before load is `nil`; prioritizing moves the nearest to the front and resets paging |
-| `LocationsListPresenterTests` | Presenter | Success shows mapped items; empty state; error state; next page appends; fallback title for a missing name; marks and moves the nearest place; no coordinate leaves the badge off; a race between location enrichment and pagination keeps rows unique for every city |
+| `LocationsListInteractorTests` | Interactor | Full list load; repository errors propagate; nearest place; nearest before load is `nil`; prioritizing moves the nearest to the front and returns the full list |
+| `LocationsListPresenterTests` | Presenter | Success shows mapped items; empty state; error state; fallback title for a missing name; marks and moves the nearest place; no coordinate leaves the badge off; nearby enrichment keeps all four cities visible |
 | `LocationsListRouterTests` | Router | `build()` returns a navigation controller with the list as its root |
 
 Test doubles (in `PresenterInteractorTestHelpers.swift`, `DefaultLocationRepositoryTests.swift`, and `URLSessionHTTPClientTests.swift`):
@@ -443,18 +431,17 @@ Test doubles (in `PresenterInteractorTestHelpers.swift`, `DefaultLocationReposit
 | `CacheStoreSpy` | `LocationCacheStore` | Checking cache reads and writes |
 | `URLProtocolStub` | `URLSession` transport | HTTP status and transport failures without a network |
 | `LocationRepositoryStub` | `LocationRepository` | Interactor tests |
-| `InteractorStub`, `GateablePagingInteractor` | Interactor | Presenter tests, including controlled timing for race tests |
-| `UserLocationStub`, `GatedUserLocationStub` | `UserLocationProviding` | Nearest-place tests and their timing |
+| `InteractorStub` | Interactor | Presenter tests |
+| `UserLocationStub` | `UserLocationProviding` | Nearest-place tests |
 | `ViewSpy` | `LocationsListViewProtocol` | Checking the exact sequence of view calls |
 
 The View is not unit tested. It only renders what the Presenter hands it, and the [manual tutorials](#manual-test-tutorials) cover it.
 
 ## Known limitations and next steps
 
-- **Pagination after the nearest-place re-order.** When location enrichment resets the list to its first page, the next page isn't requested again, so only 2 cards remain (see [tutorial 6](#6-location-allowed)). Fix: have the Presenter load the next page after the re-order when the first page fills less than the screen, or trigger it from the View after `reloadData`.
 - **Swift 6 language mode.** Turn on complete strict concurrency and mark the remaining types `Sendable`.
 - **Swift Testing.** Port one suite, such as decoding or the Interactor, to `@Test`/`#expect` to show a migration path next to XCTest.
-- **Server-side pagination.** Switch `LocationRepository` to a cursor or page API when the backend supports it. The View and Presenter stay the same.
+- **Server-side pagination.** When the backend exposes a cursor or page API, add it in `LocationRepository`. The View stays a simple full-list renderer.
 - **Cache expiry.** Add a timestamp and a maximum age, and show a "last updated" hint when serving cached data.
 - **Distance in the UI.** Show "2.3 km away" on each card, not only a badge on the nearest one.
 - **UI tests.** Add a small XCUITest smoke test using the `-forceOffline` argument and a simulated location.

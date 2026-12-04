@@ -3,57 +3,26 @@ import XCTest
 
 @MainActor
 final class LocationsListInteractorTests: XCTestCase {
-	func test_loadFirstPage_returnsOnlyPageSizeItems() async throws {
+	func test_loadLocations_returnsAllItems() async throws {
 		let locations = makeFourLocations()
 		let sut = LocationsListInteractor(
-			repository: LocationRepositoryStub(result: .success(locations)),
-			pageSize: 2
+			repository: LocationRepositoryStub(result: .success(locations))
 		)
 
-		let page = try await sut.loadFirstPage()
+		let loaded = try await sut.loadLocations()
 
-		XCTAssertEqual(page.count, 2)
-		XCTAssertEqual(page[0].name, "A")
-		XCTAssertEqual(page[1].name, "B")
+		XCTAssertEqual(loaded.count, 4)
+		XCTAssertEqual(loaded[0].name, "A")
+		XCTAssertEqual(loaded[3].name, "D")
 	}
 
-	func test_loadNextPage_returnsFollowingSlice() async throws {
-		let locations = makeFourLocations()
+	func test_loadLocations_propagatesRepositoryError() async {
 		let sut = LocationsListInteractor(
-			repository: LocationRepositoryStub(result: .success(locations)),
-			pageSize: 2
-		)
-
-		_ = try await sut.loadFirstPage()
-		let page = try await sut.loadNextPage()
-
-		XCTAssertEqual(page.count, 2)
-		XCTAssertEqual(page[0].name, "C")
-		XCTAssertEqual(page[1].name, "D")
-	}
-
-	func test_loadNextPage_afterLastPage_returnsEmpty() async throws {
-		let locations = makeFourLocations()
-		let sut = LocationsListInteractor(
-			repository: LocationRepositoryStub(result: .success(locations)),
-			pageSize: 2
-		)
-
-		_ = try await sut.loadFirstPage()
-		_ = try await sut.loadNextPage()
-		let page = try await sut.loadNextPage()
-
-		XCTAssertTrue(page.isEmpty)
-	}
-
-	func test_loadFirstPage_propagatesRepositoryError() async {
-		let sut = LocationsListInteractor(
-			repository: LocationRepositoryStub(result: .failure(APIError.transport)),
-			pageSize: 2
+			repository: LocationRepositoryStub(result: .failure(APIError.transport))
 		)
 
 		do {
-			_ = try await sut.loadFirstPage()
+			_ = try await sut.loadLocations()
 			XCTFail("Expected APIError.transport")
 		} catch let error as APIError {
 			XCTAssertEqual(error, .transport)
@@ -67,11 +36,10 @@ final class LocationsListInteractorTests: XCTestCase {
 		let mumbai = Location(name: "Mumbai", latitude: 19.08, longitude: 72.81)
 		let copenhagen = Location(name: "Copenhagen", latitude: 55.67, longitude: 12.52)
 		let sut = LocationsListInteractor(
-			repository: LocationRepositoryStub(result: .success([amsterdam, mumbai, copenhagen])),
-			pageSize: 2
+			repository: LocationRepositoryStub(result: .success([amsterdam, mumbai, copenhagen]))
 		)
 
-		_ = try await sut.loadFirstPage()
+		_ = try await sut.loadLocations()
 		let nearest = sut.nearestLocation(to: Coordinate(latitude: 52.37, longitude: 4.89))
 
 		XCTAssertEqual(nearest, amsterdam)
@@ -79,8 +47,7 @@ final class LocationsListInteractorTests: XCTestCase {
 
 	func test_nearestLocation_beforeLoad_returnsNil() {
 		let sut = LocationsListInteractor(
-			repository: LocationRepositoryStub(result: .success([])),
-			pageSize: 2
+			repository: LocationRepositoryStub(result: .success([]))
 		)
 
 		let nearest = sut.nearestLocation(to: Coordinate(latitude: 52.37, longitude: 4.89))
@@ -88,7 +55,7 @@ final class LocationsListInteractorTests: XCTestCase {
 		XCTAssertNil(nearest)
 	}
 
-	func test_prioritizeNearest_movesClosestToFrontAndResetsPaging() async throws {
+	func test_prioritizeNearest_movesClosestToFront() async throws {
 		let amsterdam = Location(name: "Amsterdam", latitude: 52.35, longitude: 4.83)
 		let mumbai = Location(name: "Mumbai", latitude: 19.08, longitude: 72.81)
 		let copenhagen = Location(name: "Copenhagen", latitude: 55.67, longitude: 12.52)
@@ -96,23 +63,19 @@ final class LocationsListInteractorTests: XCTestCase {
 		let sut = LocationsListInteractor(
 			repository: LocationRepositoryStub(
 				result: .success([amsterdam, mumbai, copenhagen, madrid])
-			),
-			pageSize: 2
+			)
 		)
 
-		_ = try await sut.loadFirstPage()
-		_ = try await sut.loadNextPage()
-
+		_ = try await sut.loadLocations()
 		let prioritized = sut.prioritizeNearest(
 			to: Coordinate(latitude: 55.68, longitude: 12.55)
 		)
 
 		XCTAssertEqual(prioritized?.nearby, copenhagen)
-		XCTAssertEqual(prioritized?.firstPage, [copenhagen, amsterdam])
-
-		let next = try await sut.loadNextPage()
-		XCTAssertEqual(next, [mumbai, madrid])
-		XCTAssertFalse(next.contains(copenhagen))
+		XCTAssertEqual(
+			prioritized?.locations,
+			[copenhagen, amsterdam, mumbai, madrid]
+		)
 	}
 
 	private func makeFourLocations() -> [Location] {

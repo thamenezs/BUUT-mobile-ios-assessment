@@ -6,7 +6,7 @@ enum LocationsListRouter {
 		let client = URLSessionHTTPClient()
 		let cache = FileLocationCacheStore()
 		let repository = DefaultLocationRepository(client: client, cache: cache)
-		let interactor = LocationsListInteractor(repository: repository, pageSize: 2)
+		let interactor = LocationsListInteractor(repository: repository)
 		let view = LocationsListViewController()
 		let presenter = LocationsListPresenter(
 			interactor: interactor,

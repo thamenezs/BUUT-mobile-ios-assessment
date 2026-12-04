@@ -4,27 +4,15 @@ import Foundation
 @MainActor
 final class LocationsListInteractor: LocationsListInteractorProtocol {
 	private let repository: LocationRepository
-	private let pageSize: Int
 	private var allLocations: [Location] = []
-	private var page = 0
 
-	init(repository: LocationRepository, pageSize: Int = 2) {
+	init(repository: LocationRepository) {
 		self.repository = repository
-		self.pageSize = pageSize
 	}
 
-	func loadFirstPage() async throws -> [Location] {
+	func loadLocations() async throws -> [Location] {
 		allLocations = try await repository.fetchLocations()
-		page = 0
-		return slice(for: page)
-	}
-
-	func loadNextPage() async throws -> [Location] {
-		guard !allLocations.isEmpty else {
-			return []
-		}
-		page += 1
-		return slice(for: page)
+		return allLocations
 	}
 
 	func nearestLocation(to coordinate: Coordinate) -> Location? {
@@ -39,22 +27,12 @@ final class LocationsListInteractor: LocationsListInteractorProtocol {
 		}
 	}
 
-	func prioritizeNearest(to coordinate: Coordinate) -> (nearby: Location, firstPage: [Location])? {
+	func prioritizeNearest(to coordinate: Coordinate) -> (nearby: Location, locations: [Location])? {
 		guard let nearby = nearestLocation(to: coordinate) else {
 			return nil
 		}
 		allLocations.removeAll { $0 == nearby }
 		allLocations.insert(nearby, at: 0)
-		page = 0
-		return (nearby, slice(for: 0))
-	}
-
-	private func slice(for page: Int) -> [Location] {
-		let start = page * pageSize
-		guard start < allLocations.count else {
-			return []
-		}
-		let end = min(start + pageSize, allLocations.count)
-		return Array(allLocations[start..<end])
+		return (nearby, allLocations)
 	}
 }
