@@ -1,5 +1,5 @@
 
-<img src="LocationsApp/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon.png" alt="Locations app icon" width="120" />
+<img src="required/LocationsApp/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon.png" alt="Locations app icon" width="120" />
 
 # Locations
 
@@ -18,13 +18,23 @@ UIKit + VIPER, async/await, an on-disk cache, and Core Location.
 - [Manual test tutorials](#manual-test-tutorials)
 - [Automated tests](#automated-tests)
 - [Known limitations and next steps](#known-limitations-and-next-steps)
+- [Improved version (`improved/`)](#improved-version-improved)
 
 ---
 
 ## Quick start
 
+The repository holds two Xcode projects with the same business rules:
+
+| Folder | What it is |
+| --- | --- |
+| `required/` | The take-home as requested: UIKit + VIPER, Swift 5 language mode, XCTest. Most of this README describes it. |
+| `improved/` | The same app rebuilt with SwiftUI + MVVM, Swift 6 language mode, and Swift Testing. See [Improved version](#improved-version-improved). |
+
+Run every command below from the repository root.
+
 ```bash
-open LocationsApp.xcodeproj
+open required/LocationsApp.xcodeproj
 ```
 
 1. Pick the **LocationsApp** scheme and an iPhone simulator (for example, iPhone 17 Pro).
@@ -33,13 +43,13 @@ open LocationsApp.xcodeproj
 From the command line:
 
 ```bash
-xcodebuild -project LocationsApp.xcodeproj -scheme LocationsApp -destination 'platform=iOS Simulator,name=iPhone 17 Pro' test
+xcodebuild -project required/LocationsApp.xcodeproj -scheme LocationsApp -destination 'platform=iOS Simulator,name=iPhone 17 Pro' test
 ```
 
 The `.xcodeproj` is committed, so you don't need XcodeGen. If you change `project.yml`, regenerate the project:
 
 ```bash
-xcodegen generate
+cd required && xcodegen generate
 ```
 
 ## Requirements and versions
@@ -70,7 +80,7 @@ xcodegen generate
 The app has one screen. VIPER splits it into five layers. The infrastructure each layer needs is behind a protocol in `Core/`.
 
 ```
-LocationsApp/
+required/LocationsApp/
 ├── App/                      AppDelegate, SceneDelegate (builds the root via the Router)
 ├── Core/
 │   ├── Network/              HTTPClient protocol, URLSessionHTTPClient, Endpoint, APIError
@@ -148,7 +158,7 @@ Each decision lists why it was made, the alternative considered, and the trade-o
 
 - **Why:** `project.yml` is the readable source of truth for targets, settings, and schemes. The generated `.xcodeproj` is committed so a reviewer can open it without installing anything.
 - **Alternative:** Hand-maintained `.xcodeproj` only, or a generated project kept out of git.
-- **Trade-off:** You must run `xcodegen generate` after editing `project.yml` and commit both files.
+- **Trade-off:** You must run `xcodegen generate` in `required/` after editing `project.yml` and commit both files.
 
 ### UI
 
@@ -411,12 +421,12 @@ Run them:
 - **All tests from the terminal:**
 
   ```bash
-  xcodebuild -project LocationsApp.xcodeproj -scheme LocationsApp -destination 'platform=iOS Simulator,name=iPhone 17 Pro' test
+  xcodebuild -project required/LocationsApp.xcodeproj -scheme LocationsApp -destination 'platform=iOS Simulator,name=iPhone 17 Pro' test
   ```
 - **One test class:**
 
   ```bash
-  xcodebuild -project LocationsApp.xcodeproj -scheme LocationsApp -destination 'platform=iOS Simulator,name=iPhone 17 Pro' test -only-testing:LocationsAppTests/LocationsListPresenterTests
+  xcodebuild -project required/LocationsApp.xcodeproj -scheme LocationsApp -destination 'platform=iOS Simulator,name=iPhone 17 Pro' test -only-testing:LocationsAppTests/LocationsListPresenterTests
   ```
 
 | File | Layer | What it covers |
@@ -453,3 +463,60 @@ The View is not unit tested. It only renders what the Presenter hands it, and th
 - **Distance in the UI.** Show "2.3 km away" on each card, not only a badge on the nearest one.
 - **UI tests.** Add a small XCUITest smoke test using the `-forceOffline` argument and a simulated location.
 - **Remove the demo loading delay** before a real release.
+
+## Improved version (`improved/`)
+
+The same app with the same business rules, rebuilt the way a new project would be written today. It is a separate, self-contained Xcode project; `required/` is unchanged.
+
+```bash
+open improved/LocationsImproved.xcodeproj
+```
+
+```bash
+xcodebuild -project improved/LocationsImproved.xcodeproj -scheme LocationsImproved -destination 'platform=iOS Simulator,name=iPhone 17 Pro' test
+```
+
+Schemes: **LocationsImproved** (normal) and **LocationsImproved Offline** (passes `-forceOffline`). Every [manual test tutorial](#manual-test-tutorials) works the same way. Use the bundle ID `com.locations.LocationsImproved` in the `simctl` commands.
+
+### What changes
+
+| | `required/` | `improved/` |
+| --- | --- | --- |
+| UI | UIKit `UITableView` + one SwiftUI row | SwiftUI only (`List`, `.refreshable`, `ContentUnavailableView`) |
+| Architecture | VIPER | MVVM with a light Clean Architecture split (Domain / Data / Presentation) |
+| Swift | Swift 5 language mode | Swift 6 language mode, complete strict concurrency, zero warnings |
+| State | Presenter pushes calls to a View protocol | `@Observable` ViewModel exposes one `state` enum |
+| Tests | XCTest, 32 tests | Swift Testing (`@Test`, `#expect`, parameterized), 16 tests |
+| Distance | `CLLocation.distance(from:)` in the Interactor | Pure haversine function in the Domain (no CoreLocation import) |
+| `-forceOffline` | Compiled into every build | Compiled only in `#if DEBUG` |
+| Loading delay | 2 s demo delay | None |
+
+### Structure
+
+```
+improved/
+├── project.yml                     XcodeGen spec (generated .xcodeproj is committed)
+├── LocationsImproved/
+│   ├── App/                        @main app + AppDependencies (composition root)
+│   ├── Domain/                     Location, Coordinate, LocationRepository, UserLocationProvider, NearestLocationSorter
+│   ├── Data/                       URLSessionHTTPClient, FileLocationCache, DTOs, DefaultLocationRepository, CoreLocationUserLocationProvider
+│   ├── Presentation/LocationsList/ LocationsListViewModel, LocationsListState, LocationRowModel, views
+│   └── Resources/                  Same icon and brand colors as required/
+└── LocationsImprovedTests/         Swift Testing suites + Doubles/ (stubs, spy, fixtures)
+```
+
+### Design decisions
+
+- **Dependency inversion.** The ViewModel depends only on two Domain protocols, `LocationRepository` and `UserLocationProvider`. The Data layer implements them, and `AppDependencies` is the only place that wires concrete types. That is why every ViewModel test runs with plain stubs and no network, disk, or GPS.
+- **SOLID without ceremony.** Each type has one job: the client talks HTTP, the cache reads and writes a file, the repository owns the offline policy, the sorter owns the nearest-first rule, and the ViewModel owns screen state. There are no use-case classes, coordinators, or DI container; a single screen doesn't need them.
+- **Swift 6 concurrency.** Protocols and value types are `Sendable`. The ViewModel and the location provider are `@MainActor`. The Core Location delegate methods are `nonisolated` and hop back with `MainActor.assumeIsolated`, which is safe because the manager is created on the main actor. A cancelled request surfaces as `CancellationError` from the client, so the ViewModel never shows an error for it.
+- **Pull to refresh ends when the list is ready.** The nearest-place reorder runs in its own task (`nearestTask`), so the refresh spinner doesn't wait for GPS.
+- **Shared location request.** If two loads ask for the position at the same time, both wait on the same Core Location request instead of the second one getting `nil`.
+
+### Same business rules
+
+Network first with a disk cache fallback (no fallback on a decoding error), a 10 s request timeout, the list shown before location, When-In-Use permission with kilometer accuracy and a 5 s timeout that starts only after permission, nearest place first with a **Near you** badge, the *Unnamed location* fallback, coordinates with 2 decimals, the same icon colors, and the same empty and error copy.
+
+### Known differences
+
+- The large navigation title uses the system color, not brand purple: SwiftUI has no API to color it without going through UIKit appearance proxies.
