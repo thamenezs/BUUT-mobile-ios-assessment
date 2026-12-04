@@ -1,0 +1,78 @@
+default_platform(:ios)
+
+# Both apps live side by side in this repository. Each entry is everything a lane
+# needs to know about one of them.
+APPS = {
+  "required" => {
+    project: "required/LocationsApp.xcodeproj",
+    scheme: "LocationsApp"
+    # Swift 5 mode app: warnings are reported, not fatal (no xcargs).
+  },
+  "improved" => {
+    project: "improved/LocationsImproved.xcodeproj",
+    scheme: "LocationsImproved",
+    # Swift 6 app promises zero warnings, so CI holds it to that.
+    xcargs: "SWIFT_TREAT_WARNINGS_AS_ERRORS=YES"
+  }
+}.freeze
+
+SIMULATOR = ENV.fetch("SIMULATOR_DEVICE", "iPhone 17 Pro")
+OUTPUT_ROOT = File.expand_path("test_output", __dir__)
+
+platform :ios do
+  before_all do
+    # Recommended for CI by the fastlane docs: a temporary keychain and
+    # non-interactive defaults. It does nothing outside CI.
+    setup_ci
+  end
+
+  desc "Run the unit tests of one app: fastlane test app:required | app:improved"
+  lane :test do |options|
+    name = options[:app].to_s
+    app = APPS.fetch(name) { UI.user_error!("Unknown app '#{name}'. Use one of: #{APPS.keys.join(', ')}") }
+    output = File.join(OUTPUT_ROOT, name)
+    result_bundle = File.join(output, "#{app[:scheme]}.xcresult")
+    FileUtils.rm_rf(output)
+
+    run_tests(
+      {
+        project: app[:project],
+        scheme: app[:scheme],
+        device: SIMULATOR,
+        code_coverage: true,
+        output_directory: output,
+        output_types: "junit,html",
+        output_files: "report.junit,report.html",
+        result_bundle_path: result_bundle,
+        derived_data_path: File.expand_path("../build/DerivedData/#{name}", __dir__),
+        skip_package_dependencies_resolution: true
+      }.merge(app[:xcargs] ? { xcargs: app[:xcargs] } : {})
+    )
+
+    begin
+      write_coverage_summary(name, app[:scheme], result_bundle)
+    rescue => error
+      UI.important("Coverage summary skipped: #{error.message}")
+    end
+  end
+
+  desc "Run the unit tests of both apps, one after the other"
+  lane :test_all do
+    APPS.each_key { |name| test(app: name) }
+  end
+end
+
+# Prints app-target line coverage and, on GitHub Actions, adds it to the job summary.
+def write_coverage_summary(name, scheme, result_bundle)
+  report = JSON.parse(sh("xcrun", "xccov", "view", "--report", "--json", "--only-targets", result_bundle, log: false))
+  target = report.find { |entry| entry["name"] == "#{scheme}.app" }
+  return UI.important("No coverage found for #{scheme}.app") unless target
+
+  percent = (target["lineCoverage"] * 100).round(1)
+  line = "**#{name}** (`#{scheme}`): #{percent}% line coverage " \
+         "(#{target['coveredLines']}/#{target['executableLines']} lines)"
+  UI.success(line)
+
+  summary = ENV["GITHUB_STEP_SUMMARY"]
+  File.write(summary, "### Code coverage\n\n#{line}\n", mode: "a") if summary
+end

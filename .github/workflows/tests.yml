@@ -1,0 +1,68 @@
+name: Unit tests
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["**.md"]
+  pull_request:
+    paths-ignore: ["**.md"]
+  workflow_dispatch:
+
+# A newer push to the same branch or PR cancels the run that is still going.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  checks: write # test report annotations on the commit / PR
+  actions: write # upload-artifact for test results
+
+env:
+  LC_ALL: en_US.UTF-8
+  LANG: en_US.UTF-8
+  SIMULATOR_DEVICE: iPhone 17 Pro
+  FASTLANE_SKIP_UPDATE_CHECK: "1"
+  FASTLANE_HIDE_CHANGELOG: "1"
+
+jobs:
+  test:
+    name: Test ${{ matrix.app }}
+    runs-on: macos-26
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [required, improved]
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Select Xcode
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: "26.3"
+
+      - name: Set up Ruby and fastlane
+        uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true # runs bundle install and caches the gems
+
+      - name: Run unit tests
+        run: bundle exec fastlane test app:${{ matrix.app }}
+
+      - name: Publish test report
+        if: ${{ !cancelled() }}
+        uses: mikepenz/action-junit-report@v5
+        with:
+          check_name: Test report (${{ matrix.app }})
+          report_paths: fastlane/test_output/${{ matrix.app }}/report.junit
+          detailed_summary: true
+
+      - name: Upload test results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results-${{ matrix.app }}
+          path: fastlane/test_output/${{ matrix.app }}
+          retention-days: 14

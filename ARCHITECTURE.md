@@ -8,6 +8,7 @@ Versions, architecture, technical decisions, and automated tests for the Locatio
 - [Architecture overview](#architecture-overview)
 - [Technical decisions](#technical-decisions)
 - [Automated tests](#automated-tests)
+- [Continuous integration](#continuous-integration)
 
 ---
 
@@ -20,7 +21,8 @@ Versions, architecture, technical decisions, and automated tests for the Locatio
 | Swift language mode | 5 (`SWIFT_VERSION = 5.0`) |
 | Minimum iOS | 17.0 |
 | Devices | iPhone only (`TARGETED_DEVICE_FAMILY = 1`), portrait |
-| Third-party dependencies | None |
+| Third-party dependencies | None in the app; fastlane for CI only |
+| CI | GitHub Actions + fastlane 2.242 (Ruby 4.0, Bundler) |
 | Project generator | XcodeGen (`project.yml`), optional |
 | Bundle ID | `com.locations.LocationsApp` |
 
@@ -99,7 +101,7 @@ Each decision lists why it was made, the alternative considered, and the trade-o
 
 #### No third-party dependencies
 
-- **Why:** Foundation, UIKit, SwiftUI, Core Location, and XCTest cover everything here. Without dependencies there is no package resolution step, no supply-chain risk, and faster clean builds.
+- **Why:** Foundation, UIKit, SwiftUI, Core Location, and XCTest cover everything here. Without dependencies there is no package resolution step, no supply-chain risk, and faster clean builds. fastlane is the one exception, and it is a Ruby tool for running the tests: it is never linked into the app.
 - **Alternative:** Alamofire for networking, or a mocking library for tests.
 - **Trade-off:** A little more hand-written code, such as test stubs and spies.
 
@@ -230,3 +232,34 @@ Test doubles (in `PresenterInteractorTestHelpers.swift`, `DefaultLocationReposit
 | `ViewSpy` | `LocationsListViewProtocol` | Checking the exact sequence of view calls |
 
 The View is not unit tested. It only renders what the Presenter hands it, and the [manual tutorials](README.md#manual-test-tutorials) cover it.
+
+## Continuous integration
+
+[`.github/workflows/tests.yml`](.github/workflows/tests.yml) runs the unit tests of both projects with fastlane, following the [fastlane guide for GitHub Actions](https://docs.fastlane.tools/best-practices/continuous-integration/github/).
+
+**Triggers:** a push to `main`, any pull request, and a manual run (`workflow_dispatch`). Changes to Markdown files only are skipped. A newer push to the same branch cancels the run still in progress.
+
+**Job:** one `macos-26` job per app (`required`, `improved`), run as a matrix with `fail-fast: false`, so a failure in one app still reports the other.
+
+| Step | What it does |
+| --- | --- |
+| Checkout | Clones the repository |
+| Select Xcode | Picks the newest stable Xcode on the runner (`maxim-lobanov/setup-xcode`) |
+| Set up Ruby | Installs the Ruby from `.ruby-version`, runs `bundle install`, and caches the gems (`ruby/setup-ruby`) |
+| Run unit tests | `bundle exec fastlane test app:<app>` |
+| Publish test report | Turns the JUnit report into a GitHub check with annotations on failing tests (`mikepenz/action-junit-report`) |
+| Upload test results | Keeps the JUnit and HTML reports and the `.xcresult` bundle as an artifact for 14 days |
+
+**The `test` lane** in [`fastlane/Fastfile`](fastlane/Fastfile):
+
+- calls `setup_ci` first, as the fastlane docs recommend; it creates a temporary keychain on CI and does nothing locally;
+- runs `run_tests` (scan) on `SIMULATOR_DEVICE` (default iPhone 17 Pro) with code coverage on, writing JUnit, HTML, and the result bundle to `fastlane/test_output/<app>/`;
+- builds `improved/` with `SWIFT_TREAT_WARNINGS_AS_ERRORS=YES`, so the Swift 6 project fails CI if any warning appears. `required/` (Swift 5 mode) reports warnings without failing;
+- reads the app target's line coverage with `xcrun xccov` and adds it to the job summary on GitHub.
+
+#### Decisions
+
+- **fastlane instead of plain `xcodebuild`:** one command runs the same tests locally and on CI, and scan adds the JUnit/HTML reports, simulator handling, and readable logs for free.
+- **Bundler with a committed `Gemfile.lock`:** CI and every developer use the exact same fastlane version.
+- **No code signing or uploads:** the workflow only runs tests on the simulator, so it needs no certificates, secrets, or App Store Connect access. `match` and TestFlight lanes can be added when there is a release process.
+- **No XcodeGen drift check:** `required/LocationsApp.xcodeproj` took Xcode's recommended-settings upgrade, which `project.yml` does not describe, so regenerating it would always produce a diff.

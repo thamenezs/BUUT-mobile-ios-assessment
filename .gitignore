@@ -9,3 +9,9 @@ xcuserdata/
 ## XcodeGen gera o pbxproj, mas mantemos o .xcodeproj versionado
 ## para o revisor abrir sem instalar o XcodeGen.
 ## Ignoramos apenas o estado pessoal acima.
+
+## fastlane / Bundler
+.bundle/
+vendor/
+fastlane/report.xml
+fastlane/test_output/

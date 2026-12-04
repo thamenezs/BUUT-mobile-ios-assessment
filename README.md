@@ -53,6 +53,32 @@ The `.xcodeproj` is committed, so you don't need XcodeGen. If you change `projec
 cd required && xcodegen generate
 ```
 
+### Tests with fastlane
+
+The unit tests of both apps also run through [fastlane](https://fastlane.tools), the same way CI runs them. fastlane is installed with Bundler (Ruby version in `.ruby-version`):
+
+```bash
+bundle install
+```
+
+```bash
+bundle exec fastlane test app:required
+```
+
+```bash
+bundle exec fastlane test app:improved
+```
+
+```bash
+bundle exec fastlane test_all
+```
+
+Reports (JUnit, HTML, and the `.xcresult` bundle) are written to `fastlane/test_output/<app>/`. Set `SIMULATOR_DEVICE` to use a simulator other than iPhone 17 Pro.
+
+### Continuous integration
+
+[`.github/workflows/tests.yml`](.github/workflows/tests.yml) runs on every push to `main`, on pull requests, and by hand from the **Actions** tab. Changes that only touch Markdown files are skipped. It tests `required/` and `improved/` in parallel and publishes a test report and code coverage for each. See [Continuous integration](ARCHITECTURE.md#continuous-integration) for the details.
+
 ## Features
 
 - **Location list** loaded from `locations.json`. A place without a `name` shows up as *Unnamed location*.
