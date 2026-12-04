@@ -15,6 +15,7 @@
 		351E0F2D21C2E2E06D744E60 /* Coordinate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9FC59492BCE53C98263ABA86 /* Coordinate.swift */; };
 		373BECE2F69CA0C457E4DFF2 /* LocationsListViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88323462C725739E8E044738 /* LocationsListViewModelTests.swift */; };
 		3993F9A7D852E9B8F57AE747 /* URLSessionHTTPClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = D207991FD1A427459B49E2F7 /* URLSessionHTTPClient.swift */; };
+		3F3974CEE3FC71AF661078DC /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = EE664FFC630A22CC5C1D0972 /* LaunchScreen.storyboard */; };
 		4371B437B08467A7DE47E76D /* HTTPClientStub.swift in Sources */ = {isa = PBXBuildFile; fileRef = 555103C721086998BF95452D /* HTTPClientStub.swift */; };
 		43E3270E77B994F2EAFCED30 /* Fixtures.swift in Sources */ = {isa = PBXBuildFile; fileRef = 52ECEF541FEF28249E74D876 /* Fixtures.swift */; };
 		482D845D8625D9A8A3C34AD6 /* FileLocationCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D79381F31908BED54D7C95A /* FileLocationCache.swift */; };
@@ -92,6 +93,7 @@
 		D2F987888344936E01F61E8C /* LocationsImproved.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = LocationsImproved.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		DE2305B7DD9F1BD34CAD5B8A /* LocationRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationRow.swift; sourceTree = "<group>"; };
 		E0D87183804874E805C7002C /* LocationsImprovedTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = LocationsImprovedTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		EE664FFC630A22CC5C1D0972 /* LaunchScreen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = LaunchScreen.storyboard; sourceTree = "<group>"; };
 		FD5470B875F0F74990960CD3 /* CoreLocationUserLocationProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoreLocationUserLocationProvider.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -167,6 +169,7 @@
 			isa = PBXGroup;
 			children = (
 				A8F41189B12392DFE3F9701A /* Assets.xcassets */,
+				EE664FFC630A22CC5C1D0972 /* LaunchScreen.storyboard */,
 			);
 			path = Resources;
 			sourceTree = "<group>";
@@ -336,6 +339,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				D4C074BA1786576EDC8C067E /* Assets.xcassets in Resources */,
+				3F3974CEE3FC71AF661078DC /* LaunchScreen.storyboard in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
